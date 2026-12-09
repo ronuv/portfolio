@@ -1,7 +1,7 @@
 // Page content. Each page: [accent colour, label, title, intro, items]. Items may contain simple HTML (links).
 const PAGES={
   "about":["#E0772B", "about", "Hi, I’m Ronuv.", "Born in 2006, eager to learn and create.", ["Based in Amsterdam", "8 years of making things", "Good communicator"]],
-  "now":["#0FA3A3", "now", "Right now", "What I’m focused on this year.", ["Building The Tower of Babel", "Learning to love reading", "Figuring out AI's potential"]],
+  "now":["#0FA3A3", "now", "Right now", "What I’m focused on this year.", ["Developing the game The Tower of Babel", "Learning to love reading", "Figuring out AI's potential"]],
   "work":["#3B4BFF", "work", "Selected work", "A few projects I’m proud of.", ["The Tower of Babel: a game about the biblical story", "Coming soon...", "Coming soon..."]],
   "projects":["#2E9E4F", "projects", "Side projects", "Things I build: games first, then whatever comes next.", ["<a href=\"https://github.com/ronuv/the-tower-of-babel\" target=\"_blank\" rel=\"noopener\"><b>The Tower of Babel</b></a>: a horde shooter / roguelike inspired by The Binding of Isaac, made in Godot. Work in progress.", "Coming soon...", "Coming soon...", "Coming soon..."]],
   "music":["#A43CD6", "music", "Music", "I don’t make music, I just listen to a lot of it.", ["<a href=\"https://open.spotify.com/user/ronr9\" target=\"_blank\" rel=\"noopener\">Find me on Spotify</a>", "Top genres: coming soon"]],
