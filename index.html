@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ronuv</title>
+<meta name="claude:search" content="An interactive one-page portfolio set on a green grassy hill under moving clouds, in the style of a classic desktop wallpaper. A cat with a lit joint sits in the grass; hovering and clicking its whiskers, eyes, ears, nose and paws opens pages, switches day and night, wind, rain and snow, and starts small games. It also has a settings page, a leaderboard and a contact chat, with soft cloud-shaped tooltips.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Instrument+Sans:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="world" aria-hidden="true">
+ <div class="scn" id="day1"><img class="pic anim" src="assets/clouds.webp" alt=""><img class="pic still" src="assets/day1-still.webp" alt=""></div>
+   <div class="scn" id="night2"><img class="pic" src="assets/night2.jpg" alt=""></div>
+ <div class="pc"><i class="c1"></i><i class="c2"></i></div><div class="shade"></div>
+</div>
+<main class="stage" id="stage">
+<div class="shadow"></div>
+<div class="art" id="art">
+ <img class="cat" src="assets/cat.webp" alt="A tabby cat sitting on a grassy hill with a lit joint in its mouth">
+ 
+ <img class="tail" src="assets/tail.png" alt="">
+ <img class="cat-fx" src="assets/cat.webp" alt="" aria-hidden="true">
+ <div class="glow" aria-hidden="true"></div>
+ <div class="eye" style="left:47.9%;top:16.7%;width:13.9%;height:6.8%"><a href="#" data-page="about" aria-label="left eye"></a></div>
+ <div class="eye" style="left:62.5%;top:16.2%;width:14.6%;height:7.4%"><a href="#" data-page="now" aria-label="right eye"></a></div>
+  <a class="zone" href="#" data-page="guestbook" aria-label="left ear" style="left:34.7%;top:2.4%;width:13.9%;height:11%"></a>
+ <a class="zone" href="#" data-page="site" aria-label="right ear" style="left:75%;top:2.8%;width:12.5%;height:11.8%"></a>
+ <a class="zone" href="#" data-page="secret" aria-label="nose" style="left:57.6%;top:23.6%;width:8.1%;height:4.1%"></a>
+ <a class="zone" href="#" data-page="settings" aria-label="settings, left paw" style="left:46.7%;top:91.8%;width:16.1%;height:5.8%"></a>
+ <a class="zone" href="#" data-page="settings" aria-label="settings, right paw" style="left:77.8%;top:92%;width:15.3%;height:5.8%"></a>
+ <svg class="wh" viewBox="0 0 720 1270"><a href="#" data-act="wind" aria-label="wind"><path class="hit" d="M380,324 Q335.0,336.5 290,337"/><path class="vis" d="M380,324 Q335.0,336.5 290,337"/></a><a href="#" data-act="night" aria-label="night and day"><path class="hit" d="M372,314 Q326.0,319.5 280,313"/><path class="vis" d="M372,314 Q326.0,319.5 280,313"/></a><a href="#" data-act="move" aria-label="move"><path class="hit" d="M394,337 Q345.0,355.5 296,362"/><path class="vis" d="M394,337 Q345.0,355.5 296,362"/></a><a href="#" data-page="settings" aria-label="settings"><path class="hit" d="M400,348 Q354.0,373.0 308,386"/><path class="vis" d="M400,348 Q354.0,373.0 308,386"/></a><a href="#" data-page="work" aria-label="work"><path class="hit" d="M506,324 Q553.0,337.0 600,338"/><path class="vis" d="M506,324 Q553.0,337.0 600,338"/></a><a href="#" data-page="projects" aria-label="projects"><path class="hit" d="M516,338 Q554.0,362.0 592,374"/><path class="vis" d="M516,338 Q554.0,362.0 592,374"/></a><a href="#" data-page="music" aria-label="music"><path class="hit" d="M520,350 Q552.0,380.0 584,398"/><path class="vis" d="M520,350 Q552.0,380.0 584,398"/></a><a href="#" data-page="contact" aria-label="contact"><path class="hit" d="M528,364 Q550.0,398.0 572,420"/><path class="vis" d="M528,364 Q550.0,398.0 572,420"/></a></svg>
+ <div class="ash" aria-hidden="true"></div><div class="ember" aria-hidden="true"></div><span class="tip"></span>
+ <button class="joint" id="joint" type="button" aria-label="joint" data-tip="x"></button>
+</div>
+</main>
+<canvas id="smoke"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div id="tip" role="tooltip"></div><div id="hint" role="status"></div>
+<section id="page" role="dialog" aria-hidden="true"><div class="in"><p class="k"></p><h1></h1><p class="lead"></p><ul></ul></div></section>
+<script src="config.js"></script>
+<script src="content.js"></script>
+<script src="script.js"></script>
+</body></html>
