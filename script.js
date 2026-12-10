@@ -472,10 +472,10 @@ function buildScores(ul) {
 
 // contact: a friendly chat-style note box. Messages go to the Supabase `messages` table, so no email address is ever shown.
 const KINDS = [
-  ['hi', '👋 Say hi'],
-  ['work', '🤝 Work together'],
-  ['game', '🎮 The game'],
-  ['else', '✨ Something else'],
+  ['hi', 'Say hi'],
+  ['work', 'Work together'],
+  ['game', 'The game'],
+  ['else', 'Something else'],
 ];
 const PLANE =
   '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>';
@@ -503,19 +503,114 @@ function pickKind(b) {
   c.classList.add('show');
   setTimeout(() => $('cmsg').focus({ preventScroll: true }), 120);
 }
-// contact errors: a few variations of each, picked at random, never the same one twice in a row
+// contact errors: many variations of each. They're shuffled and shown one by one,
+// so every message is used once before any repeats. Add or remove lines freely.
 const OOPS = {
   short: [
-    'Write a little something first 🙂',
+    'Write a little something first.',
     'The cat needs a few more words than that.',
     'A tiny bit longer, please?',
     'That’s a bit short. Say a little more?',
+    'Bold of you to send nothing. I respect it. Still no.',
+    'The cat stared at your message. Then at me. We’re both confused.',
+    'Even a haiku has more syllables than that.',
+    'I’ve seen longer messages on a fortune cookie.',
+    'Short and sweet is nice. This is just short.',
+    'The paper plane refuses to fly empty.',
+    'Is this a test? You passed. Now write something.',
+    'Mysterious. Too mysterious. Add some words.',
+    'That’s not a message, that’s a sneeze.',
+    'The cat yawned. Give it something to read.',
+    'A whole keyboard and you picked one key?',
+    'My inbox is hungry. Feed it more letters.',
+    'Less is more, but not this much less.',
+    'Words: 0. Vibes: immaculate. Still need words.',
+    'You can do better. I believe in you.',
+    'Ah yes, the silent treatment.',
+    'I can’t reply to telepathy. Yet.',
+    'The cat says “meow”. Even that’s longer.',
+    'Your message is on a diet. Let it eat.',
+    'Minimalism has gone too far.',
+    'Typing is free, I promise.',
+    'Nice try, keyboard cat.',
+    'Even a tweet needs more than that.',
+    'This plane needs cargo before takeoff.',
+    'Shy? Me too. Write anyway.',
+    'I need at least two letters. I’m not picky.',
+    'Plot twist: the message was empty all along.',
+    'The grass is greener when you write more.',
+    'Did your keyboard fall asleep?',
+    'A message so short it got lost in the grass.',
+    'The cat tried to read that and fell asleep halfway. Halfway through one letter.',
+    'Not enough words to start a rumour.',
+    'The clouds are waiting for something to carry.',
+    'Even “hi” has two letters. Just saying.',
+    'You hit send before the good part.',
+    'Short messages make the cat suspicious.',
+    'I’ve had longer conversations with my toaster.',
+    'Your story ended before it began.',
+    'Brevity is the soul of wit, but this is the ghost of it.',
+    'That’s a very compact message. Unpack it a bit.',
+    'Missing: one message. Last seen in your head.',
+    'More words please, the cat is bored.',
+    'Too short to fold into a paper plane.',
+    'Even the clouds have more to say.',
+    'The suspense is killing me. Keep typing.',
+    'A message of few words. Try a few more.',
+    'I zoomed in. Still couldn’t find the message.',
+    'Error 404: words not found.',
   ],
   soon: [
     'One moment, you just sent one.',
     'Easy there, give it a few seconds.',
     'The paper plane is still flying. Try again in a moment.',
     'Hold on, your last note is still on its way.',
+    'Whoa, speedy fingers. Take a breath.',
+    'The cat is still reading your last one.',
+    'Patience, young grasshopper.',
+    'My inbox needs a second to catch its breath.',
+    'Slow down, this isn’t a race. Well, it’s not anymore.',
+    'You’re sending faster than the wind can carry.',
+    'The paper planes are stuck in traffic.',
+    'One at a time, the cat only has two paws.',
+    'Cooldown active. Go stretch your legs.',
+    'Hold your horses. Or cats.',
+    'I appreciate the enthusiasm. Wait 30 seconds.',
+    'Your last message hasn’t even landed yet.',
+    'The cat says: chill.',
+    'Spam detected. Just kidding. Mostly. Wait a bit.',
+    'Easy, tiger. Give it half a minute.',
+    'Too fast! The clouds can’t keep up.',
+    'Take a sip of water. Then try again.',
+    'The mail carrier is out of breath.',
+    'Wait a moment. Good things take time.',
+    'You again? Already? I’m flattered.',
+    'Hang on, my inbox is still blushing from the last one.',
+    'Message overload! Give it a few seconds.',
+    'The cat is pretending it didn’t see that. Try again soon.',
+    'Patience is a virtue. So is waiting 30 seconds.',
+    'Hold up, the runway is still busy.',
+    'Your enthusiasm is noted. Your timing, less so.',
+    'Even the wind needs a break sometimes.',
+    'Slow and steady wins the race.',
+    'I’m still unfolding your last paper plane.',
+    'The cat is napping. Try again in a moment.',
+    'Don’t worry, I got the last one. Promise.',
+    'Breathe in. Breathe out. Now send.',
+    'Speed limit: one message per 30 seconds.',
+    'The clouds need to reload.',
+    'You’re typing faster than I can read.',
+    'Woah there, keyboard warrior.',
+    'Give the inbox a moment, it’s not a vending machine.',
+    'Rate limit reached. The cat has spoken.',
+    'Your plane is still in the air. Let it land.',
+    'Just a moment. The cat is stamping your last letter.',
+    'Easy, the grass can only hold so many paper planes.',
+    'Let’s give the last one some time to shine.',
+    'Too quick! Even the cat blinked.',
+    'Hold that thought for a few seconds.',
+    'Patience. The cat waited nine lives for this.',
+    'Your next message is loading. In about 30 seconds.',
   ],
   fail: [
     'That didn’t go through. Try again?',
@@ -523,17 +618,72 @@ const OOPS = {
     'Something went wrong. Mind sending it again?',
     'The wind blew it off course. Try again?',
     'Oops, that one got lost. Give it another go?',
+    'The paper plane hit a tree. Try again?',
+    'The cat knocked it off the table. Classic. Try again?',
+    'My inbox sneezed. Can you send that again?',
+    'The internet tripped over a cable. One more time?',
+    'Houston, we have a problem. Try again?',
+    'That message took a wrong turn at the clouds.',
+    'The carrier pigeon unionized. Try again?',
+    'Lost in the clouds. Literally. Try again?',
+    'The server is having a moment. Try once more?',
+    'Your message went on vacation. Send another?',
+    'Well, that didn’t work. Let’s pretend it never happened and retry.',
+    'A gust of wind stole your message. Try again?',
+    'The cat sat on the router. Try again?',
+    'Your message bounced like a rubber ball.',
+    'Plot twist: it didn’t send. Try again?',
+    'That one crash-landed in the grass.',
+    'Error. The cat is investigating. Try again?',
+    'The tubes of the internet are clogged. Try again?',
+    'Something broke and it’s probably not your fault.',
+    'Failed to send. The cat blames the dog.',
+    'Turbulence! Your plane didn’t make it. Try again?',
+    'Uh oh, it got stuck in a cloud.',
+    'Your message is in the void now. Send another?',
+    'The universe said no. Ask again?',
+    'Connection hiccup. Give it another shot?',
+    'My bad, the inbox was napping. Try again?',
+    'It fell off the hill. Try again?',
+    'That one didn’t stick the landing.',
+    'Try turning it off and on again. Or just press send again.',
+    'Something went sideways. Try again?',
+    'The plane ran out of fuel. Refuel and retry?',
+    'That went nowhere. Like my New Year’s resolutions.',
+    'The message missed the mailbox. Aim again?',
+    'Even the best planes crash sometimes. Try again?',
+    'Oops. Technology. Try again?',
+    'The wifi gods are angry. Try again?',
+    'It’s not you, it’s me. Try again?',
+    'That one got tangled in the cat’s tail.',
+    'Your message is playing hide and seek. Send another?',
+    'Delivery failed. The cat ate the stamp.',
+    'The clouds ate it. Try again?',
+    'That didn’t land. Check your connection and try again?',
+    'The internet blinked. Try again?',
+    'Hmm, nothing happened. Well, something bad happened. Try again?',
+    'A mysterious force intercepted your message. Try again?',
   ],
 };
-const lastOops = {};
+const oopsBag = {};
 function oops(k) {
-  const l = OOPS[k];
-  let i;
-  do i = Math.floor(Math.random() * l.length);
-  while (l.length > 1 && i === lastOops[k]);
-  lastOops[k] = i;
-  return l[i];
+  let bag = oopsBag[k];
+  if (!bag || !bag.length) {
+    // refill with a fresh shuffle, avoiding the message that was just shown
+    const last = bag && bag.last;
+    bag = OOPS[k].slice();
+    for (let i = bag.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [bag[i], bag[j]] = [bag[j], bag[i]];
+    }
+    if (bag.length > 1 && bag[bag.length - 1] === last)
+      [bag[0], bag[bag.length - 1]] = [bag[bag.length - 1], bag[0]];
+    oopsBag[k] = bag;
+  }
+  bag.last = bag.pop();
+  return bag.last;
 }
+
 // show an error with a little pop, replayed on every press so it always visibly refreshes
 function sayOops(st, k) {
   st.classList.remove('pop');
