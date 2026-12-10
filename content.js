@@ -18,12 +18,19 @@ const PAGES = {
       "Figuring out AI's potential",
     ],
   ],
-  work: [
+  skills: [
     '#3B4BFF',
-    'work',
-    'Selected work',
-    'A few projects I’m proud of.',
-    ['The Tower of Babel: a game about the biblical story', 'Coming soon...', 'Coming soon...'],
+    'skills',
+    'Skills',
+    'What I work with, from my studies, my internship and my own projects.',
+    [
+      '<b>Languages</b>: JavaScript, TypeScript, Java, PHP, C#, GDScript, HTML and CSS',
+      '<b>Frameworks</b>: React and Vue.js',
+      '<b>Game engines</b>: Godot 4 and Unity 6',
+      '<b>Tools</b>: Docker, npm and WebXR',
+      '<b>Focus</b>: game development, web front end and AI integration',
+      '<b>Teamwork</b>: built school projects in teams of five and six',
+    ],
   ],
   projects: [
     '#2E9E4F',

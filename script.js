@@ -128,15 +128,20 @@ function applyCat() {
   let s = 1,
     tx = 0,
     ty = 0;
+  // on a page, the cat sits on the left with the text on the right, unless it was moved
+  // to the right; then the text moves over to the left side (see setSide)
+  const right = !S.portrait && (S.page || S.face) && S.pos === 2,
+    side = right ? 0.73 * VW : 0.27 * VW;
+  if (S.page || S.face) setSide(right);
   if (S.face) {
     s = Math.min((0.64 * VH) / (0.315 * sh), S.portrait ? (0.9 * VW) / (0.55 * sw) : 99);
-    const a = S.portrait ? 0.5 * VW : 0.27 * VW,
+    const a = S.portrait ? 0.5 * VW : side,
       b = S.portrait ? 0.3 * VH : 0.5 * VH;
     tx = a - hx;
     ty = b - hy;
   } else if (S.page) {
     s = S.portrait ? 0.5 : 0.82;
-    const a = S.portrait ? 0.5 * VW : 0.27 * VW;
+    const a = S.portrait ? 0.5 * VW + [0, -0.22, 0.22][S.pos] * VW : side;
     tx = a - (hx + (cx - hx) * s);
     ty = (by - hy) * (1 - s);
   } else {
@@ -146,6 +151,23 @@ function applyCat() {
     ty = (by - hy) * (1 - s);
   }
   stage.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + s + ')';
+}
+// put the page text on the side opposite the cat, sliding it across when it changes
+function setSide(right) {
+  const b = document.body.classList;
+  if (b.contains('flip') === right) return;
+  const el = pg.querySelector('.in'),
+    // only slide when the text is already showing; otherwise just place it
+    open = pg.classList.contains('open') && +getComputedStyle(pg).opacity > 0.5,
+    r0 = el.getBoundingClientRect();
+  b.toggle('flip', right);
+  if (!open || !ST.anim || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const dx = r0.left - el.getBoundingClientRect().left;
+  if (dx)
+    el.animate([{ transform: 'translateX(' + dx + 'px)' }, { transform: 'none' }], {
+      duration: 1150,
+      easing: 'cubic-bezier(0.65, 0, 0.25, 1)',
+    });
 }
 // interactions
 function pulse(a) {
@@ -182,7 +204,9 @@ document.querySelectorAll('[data-act]').forEach((a) =>
         applyScene();
       }
     } else if (k === 'move') {
-      S.pos = (S.pos + 1) % 3;
+      // on a page (wide screens) the cat swaps sides; otherwise it cycles centre, left, right
+      if (S.page && !S.portrait) S.pos = S.pos === 2 ? 1 : 2;
+      else S.pos = (S.pos + 1) % 3;
       applyCat();
     }
   }),
@@ -1523,7 +1547,7 @@ function frame() {
 const PT = {
     about: 'About me',
     now: 'Right now',
-    work: 'Work',
+    skills: 'Skills',
     projects: 'Projects',
     music: 'Music',
     contact: 'Contact',

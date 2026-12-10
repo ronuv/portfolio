@@ -376,6 +376,28 @@ svg.wh a.pulse .vis {
 body.face #page {
   padding-left: 50vw;
 }
+/* cat moved to the right: text goes to the left, bubbles point toward the cat */
+body.flip #page {
+  justify-content: flex-start;
+  padding: 3vh 42vw 3vh 6vw;
+}
+body.flip.face #page {
+  padding-right: 50vw;
+}
+body.flip #page li:nth-child(n) {
+  margin-left: 0;
+}
+body.flip #page li:nth-child(2) {
+  margin-right: 2.4rem;
+}
+body.flip #page li:nth-child(3) {
+  margin-right: 0.8rem;
+}
+body.flip #page li span {
+  border-radius: 30px 30px 8px 30px;
+  border-left: 0;
+  border-right: 6px solid var(--a);
+}
 #page.open {
   opacity: 1;
   visibility: visible;
@@ -896,13 +918,17 @@ input.nm {
 }
 @media (max-width: 760px) {
   #page,
-  body.face #page {
+  body.face #page,
+  body.flip #page,
+  body.flip.face #page {
     align-items: flex-start;
     justify-content: center;
     padding: calc(env(safe-area-inset-top, 0px) + 1.5rem) 1.2rem 40vh;
   }
-  #page li:nth-child(n) {
+  #page li:nth-child(n),
+  body.flip #page li:nth-child(n) {
     margin-left: 0;
+    margin-right: 0;
   }
   #page li span {
     padding: 0.7rem 1rem;
