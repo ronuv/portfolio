@@ -477,6 +477,218 @@ const KINDS = [
   ['game', 'The game'],
   ['else', 'Something else'],
 ];
+// placeholder text for the message box, one list per topic button. A new one is picked
+// every time a button is clicked, cycling through the whole list before repeating.
+const PROMPTS = {
+  hi: [
+    'Say hi, tell me how your day is going…',
+    'Just wanted to say hello? Go for it…',
+    'Drop a hello, the cat is listening…',
+    'How did you end up on this hill?…',
+    'Say something nice. Or weird. Both work…',
+    'Tell me your favourite thing about this site…',
+    'Hi! What brings you to this grassy corner of the internet?…',
+    'Wave hello in text form…',
+    'Tell me a fun fact about yourself…',
+    'Write a hello the cat would approve of…',
+    'What’s the best thing that happened to you today?…',
+    'Say hi like you mean it…',
+    'Leave a little hello on the hill…',
+    'What made you click this button?…',
+    'Tell me what you had for breakfast. I’m curious…',
+    'A friendly hello goes a long way…',
+    'Say hi from wherever you are in the world…',
+    'Got a joke? I could use one…',
+    'What’s your favourite cloud shape?…',
+    'Introduce yourself, the cat already did…',
+    'Hi there, stranger. Or friend? Tell me…',
+    'What’s on your mind right now?…',
+    'Say hello and make the cat’s day…',
+    'Recommend me a song while you’re here…',
+    'Tell me which part of the site you liked most…',
+    'Say hi. No pressure. Okay, a little pressure…',
+    'Cats or dogs? Choose wisely…',
+    'What’s the weather like where you are?…',
+    'Hello in any language is welcome…',
+    'Tell me something that made you smile this week…',
+    'A quick hello, a long story, anything goes…',
+    'Share your favourite snack. For science…',
+    'What would you name this cat?…',
+    'Hi! Did you find all the secrets yet?…',
+    'Leave a note for future me to read…',
+    'Tell me where you found this site…',
+    'Say hi before the clouds roll away…',
+    'Hello, fellow internet traveller. Speak…',
+    'Write the friendliest message you can think of…',
+    'What’s your go-to comfort movie?…',
+    'Pop in and say hello…',
+    'Tell me your favourite game of all time…',
+    'Hi! What are you working on lately?…',
+    'Got a compliment for the cat? It accepts those…',
+    'Say hi and tell me your favourite season…',
+    'The cat is waving. Wave back…',
+    'Recommend me a book, I’m learning to love reading…',
+    'Tell me the last thing that made you laugh…',
+    'Hello! Rate this hill out of ten…',
+    'Say hi. The cat promises not to judge…',
+  ],
+  work: [
+    'Tell me about your project…',
+    'What would you like to build together?…',
+    'Describe your idea, big or small…',
+    'Got a project that needs an extra pair of hands?…',
+    'What are you working on, and how can I help?…',
+    'Pitch me your idea in a few sentences…',
+    'Tell me about the team and what you need…',
+    'Need a game made? Tell me everything…',
+    'What’s the dream project? Describe it…',
+    'Share your idea, the cat signs an NDA…',
+    'What problem are you trying to solve?…',
+    'Tell me about the job, the role and the vibe…',
+    'Looking for a collaborator? Tell me more…',
+    'What’s the timeline and the plan?…',
+    'Describe the project like you’re telling a friend…',
+    'What kind of help are you looking for?…',
+    'Got a game jam coming up? Let’s team up…',
+    'Tell me what you’re building and why it matters…',
+    'Need someone eager to learn and create? Tell me more…',
+    'What would a great result look like for you?…',
+    'Share your idea before someone else has it…',
+    'Is it a game, a website, or something new?…',
+    'What skills are you looking for?…',
+    'Tell me about the project. Deadlines welcome…',
+    'Need fresh eyes on something? Describe it…',
+    'Tell me your idea, I’ll bring the enthusiasm…',
+    'Let’s make something cool. What’s the plan?…',
+    'Describe your project in three words. Then more words…',
+    'What’s the budget, the scope, the vibe?…',
+    'Looking for an intern or junior dev? Tell me about it…',
+    'Tell me what you need and when you need it…',
+    'Got a wild idea? Those are my favourite…',
+    'What’s the first step of your project?…',
+    'Tell me about your studio or company…',
+    'Describe the project and I’ll tell you if I can help…',
+    'Working on a game? I’m listening…',
+    'What made you think of me for this?…',
+    'Tell me the idea, the cat will keep it secret…',
+    'Need a teammate? Tell me about the team…',
+    'What are you hoping to make together?…',
+    'Describe it like a movie trailer. In a world…',
+    'Tell me how you think we could work together…',
+    'What’s the project, and where can I see more?…',
+    'Need help bringing an idea to life? Start here…',
+    'What does your project need most right now?…',
+    'Tell me about the role, I’m all ears…',
+    'Let’s collaborate. What do you have in mind?…',
+    'Share the details, big picture first…',
+    'Tell me about your idea and how you found me…',
+    'Got work? Tell me what it is…',
+  ],
+  game: [
+    'What do you think of The Tower of Babel so far?…',
+    'Got feedback on the game? Lay it on me…',
+    'Found a bug? Tell me where it lives…',
+    'Which enemy do you hate the most?…',
+    'Ideas for a new weapon? Spill…',
+    'Tell me how far you made it up the tower…',
+    'What should I add to the game next?…',
+    'Describe your best run…',
+    'Describe your worst run. I want to hear the pain…',
+    'Is the game too hard, too easy or just right?…',
+    'Got an idea for a boss fight?…',
+    'Tell me what you would change about the game…',
+    'What’s your favourite upgrade?…',
+    'Suggest an item. Make it ridiculous…',
+    'How did you find out about the game?…',
+    'Tell me what made you rage quit…',
+    'Any ideas for new rooms or floors?…',
+    'What would make the game more fun?…',
+    'Rate the game out of ten. Be honest…',
+    'Tell me which part of the tower felt best…',
+    'Did you find a secret? Don’t tell everyone…',
+    'Pitch me an enemy design…',
+    'What music would fit the game?…',
+    'How long have you been playing?…',
+    'Tell me about a moment that surprised you…',
+    'Got a question about the game? Ask away…',
+    'What other games does it remind you of?…',
+    'Found something broken? Tell me how…',
+    'Suggest a new character or class…',
+    'What would you name the final boss?…',
+    'Tell me your favourite build…',
+    'Is anything confusing in the game?…',
+    'How does the game feel on your device?…',
+    'Want to playtest? Tell me a bit about you…',
+    'Describe the game in one sentence. Go…',
+    'What made you keep playing?…',
+    'Tell me what you think of the art style…',
+    'Got ideas for the story? I’m listening…',
+    'Which floor gave you the most trouble?…',
+    'Suggest a power-up that would break the game…',
+    'Tell me what felt unfair. I can take it…',
+    'What would you add to the tower’s top floor?…',
+    'Got a speedrun time to brag about?…',
+    'Tell me what you think of the controls…',
+    'Did anything crash? Tell me what happened…',
+    'Describe your dream feature for the game…',
+    'Tell me about your favourite roguelikes…',
+    'Which room would you redesign?…',
+    'Got a name idea for a new enemy?…',
+    'Tell me everything. The cat loves game talk…',
+  ],
+  else: [
+    'Anything goes, write it down…',
+    'Surprise me…',
+    'Tell me something random…',
+    'Got a question? Ask anything…',
+    'Write whatever is on your mind…',
+    'Something else? Something weird? Go…',
+    'Tell me a story, any story…',
+    'Ask me anything. Within reason…',
+    'Got a recommendation? I’ll take it…',
+    'Write me a mystery message…',
+    'Tell me something I don’t know…',
+    'Share a thought, a tip, a link, anything…',
+    'What’s your hot take of the day?…',
+    'Tell me your weirdest talent…',
+    'Got an opinion about this site? Share it…',
+    'Ask the cat a question…',
+    'Write a riddle for me to solve…',
+    'Tell me about your favourite rabbit hole online…',
+    'What would you do if you were this cat?…',
+    'Got feedback that fits nowhere else? Here…',
+    'Tell me a secret. The cat won’t tell…',
+    'Write the first sentence of a novel…',
+    'What’s something you learned this week?…',
+    'Pineapple on pizza? Defend your answer…',
+    'Tell me your favourite word and why…',
+    'Share a shower thought…',
+    'What would you put on top of this hill?…',
+    'Tell me your favourite website besides this one…',
+    'Write a tiny poem. Rhyming optional…',
+    'Ask me about anything I’ve made…',
+    'What should I learn next?…',
+    'Tell me your best life advice…',
+    'Got a cool idea for this site? Share it…',
+    'Write anything, the cat reads it all…',
+    'Tell me about something you’re excited about…',
+    'What’s the most underrated thing ever?…',
+    'Tell me something that made your week…',
+    'Share a link you think I’d like…',
+    'Describe your perfect day…',
+    'What’s a song stuck in your head right now?…',
+    'Write a message from the future…',
+    'Tell me a fun fact about anything…',
+    'What’s your favourite thing about the internet?…',
+    'Ask a question nobody else would ask…',
+    'Tell me what you’d build if you could build anything…',
+    'Leave a random thought on the hill…',
+    'Write something the clouds can carry away…',
+    'Tell me about your favourite place in the world…',
+    'What’s one thing everyone should try once?…',
+    'Whatever it is, I’m listening…',
+  ],
+};
 const PLANE =
   '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>';
 let kindSel = '';
@@ -500,6 +712,7 @@ function pickKind(b) {
   kindSel = b.dataset.kind;
   document.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', x === b));
   const c = $('compose');
+  $('cmsg').placeholder = pickFrom(PROMPTS[kindSel]);
   c.classList.add('show');
   setTimeout(() => $('cmsg').focus({ preventScroll: true }), 120);
 }
@@ -665,20 +878,21 @@ const OOPS = {
     'A mysterious force intercepted your message. Try again?',
   ],
 };
-const oopsBag = {};
-function oops(k) {
-  let bag = oopsBag[k];
+// Shuffle-bag picker: shows every item of a list once, in random order, before any repeats,
+// and never the same one twice in a row.
+const bags = new Map();
+function pickFrom(list) {
+  let bag = bags.get(list);
   if (!bag || !bag.length) {
-    // refill with a fresh shuffle, avoiding the message that was just shown
     const last = bag && bag.last;
-    bag = OOPS[k].slice();
+    bag = list.slice();
     for (let i = bag.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [bag[i], bag[j]] = [bag[j], bag[i]];
     }
     if (bag.length > 1 && bag[bag.length - 1] === last)
       [bag[0], bag[bag.length - 1]] = [bag[bag.length - 1], bag[0]];
-    oopsBag[k] = bag;
+    bags.set(list, bag);
   }
   bag.last = bag.pop();
   return bag.last;
@@ -688,7 +902,7 @@ function oops(k) {
 function sayOops(st, k) {
   st.classList.remove('pop');
   void st.offsetWidth; // restart the animation
-  st.textContent = oops(k);
+  st.textContent = pickFrom(OOPS[k]);
   st.classList.add('pop');
 }
 async function sendMsg() {
