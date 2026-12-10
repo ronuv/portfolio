@@ -503,17 +503,55 @@ function pickKind(b) {
   c.classList.add('show');
   setTimeout(() => $('cmsg').focus({ preventScroll: true }), 120);
 }
+// contact errors: a few variations of each, picked at random, never the same one twice in a row
+const OOPS = {
+  short: [
+    'Write a little something first 🙂',
+    'The cat needs a few more words than that.',
+    'A tiny bit longer, please?',
+    'That’s a bit short. Say a little more?',
+  ],
+  soon: [
+    'One moment, you just sent one.',
+    'Easy there, give it a few seconds.',
+    'The paper plane is still flying. Try again in a moment.',
+    'Hold on, your last note is still on its way.',
+  ],
+  fail: [
+    'That didn’t go through. Try again?',
+    'Hmm, the plane crashed. One more try?',
+    'Something went wrong. Mind sending it again?',
+    'The wind blew it off course. Try again?',
+    'Oops, that one got lost. Give it another go?',
+  ],
+};
+const lastOops = {};
+function oops(k) {
+  const l = OOPS[k];
+  let i;
+  do i = Math.floor(Math.random() * l.length);
+  while (l.length > 1 && i === lastOops[k]);
+  lastOops[k] = i;
+  return l[i];
+}
+// show an error with a little pop, replayed on every press so it always visibly refreshes
+function sayOops(st, k) {
+  st.classList.remove('pop');
+  void st.offsetWidth; // restart the animation
+  st.textContent = oops(k);
+  st.classList.add('pop');
+}
 async function sendMsg() {
   const msg = $('cmsg').value.trim(),
     st = $('cstat'),
     btn = $('csend');
   if ((!msg && !$('cmsg')) || $('chp').value) return;
   if (msg.length < 2) {
-    st.textContent = 'Write a little something first 🙂';
+    sayOops(st, 'short');
     return;
   }
   if (Date.now() - (ST.lastMsg || 0) < 30000) {
-    st.textContent = 'One moment, you just sent one.';
+    sayOops(st, 'soon');
     return;
   }
   if (!LB.url || !LB.key) {
@@ -521,6 +559,7 @@ async function sendMsg() {
     return;
   }
   btn.disabled = true;
+  st.classList.remove('pop');
   st.textContent = 'Sending…';
   try {
     const r = await fetch(LB.url + '/rest/v1/' + LB.msgTable, {
@@ -552,7 +591,7 @@ async function sendMsg() {
     }, 650);
   } catch (e) {
     btn.disabled = false;
-    st.textContent = 'That didn’t go through. Try again?';
+    sayOops(st, 'fail');
   }
 }
 // games
