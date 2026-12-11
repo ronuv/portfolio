@@ -12,7 +12,6 @@ const $ = (id) => document.getElementById(id),
   tip = document.querySelector('.tip'),
   c1 = document.querySelector('.c1'),
   c2 = document.querySelector('.c2');
-const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const DEF = {
   lastMsg: 0,
   hinted: false,
@@ -54,7 +53,7 @@ let VW = 0,
   hue = 25,
   hueT = 25,
   T = 0,
-  ws = calm ? 0 : 30,
+  ws = 30,
   x1 = 0,
   x2 = 0,
   lastBtn = null,
@@ -66,7 +65,7 @@ let VW = 0,
 const hr = new Date().getHours();
 const S = {
   night: ST.autotime && (hr >= 19 || hr < 6),
-  wind: !calm,
+  wind: true,
   pos: 0,
   alt: false,
   page: null,
@@ -161,7 +160,7 @@ function setSide(right) {
     open = pg.classList.contains('open') && +getComputedStyle(pg).opacity > 0.5,
     r0 = el.getBoundingClientRect();
   b.toggle('flip', right);
-  if (!open || !ST.anim || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!open || !ST.anim) return;
   const dx = r0.left - el.getBoundingClientRect().left;
   if (dx)
     el.animate([{ transform: 'translateX(' + dx + 'px)' }, { transform: 'none' }], {
@@ -1260,7 +1259,7 @@ function out() {
 function light() {
   lit = true;
   stage.classList.remove('off');
-  if (!calm) burst(4);
+  burst(4);
   sched();
 }
 $('joint').addEventListener('click', (e) => {
@@ -1272,7 +1271,7 @@ $('joint').addEventListener('click', (e) => {
   S.burn = !S.burn;
   stage.classList.add('flare');
   setTimeout(() => stage.classList.remove('flare'), 500);
-  if (!calm) burst(S.burn ? 2 : 5);
+  burst(S.burn ? 2 : 5);
   if (S.burn) sched();
   else clearTimeout(bt);
 });
@@ -1341,7 +1340,7 @@ fsp.width = fsp.height = 32;
 stage.addEventListener('pointerenter', () => {
   hot = true;
   stage.classList.add('hot');
-  if (lit && !calm && !S.page) burst(2);
+  if (lit && !S.page) burst(2);
 });
 stage.addEventListener('pointerleave', () => {
   hot = false;
@@ -1359,7 +1358,7 @@ function frame() {
   W = rect.width;
   const sc = W / 560,
     wn = ws / 30;
-  ws += ((S.wind && !calm ? 30 * ST.windAmt : 0) - ws) * 0.02;
+  ws += ((S.wind ? 30 * ST.windAmt : 0) - ws) * 0.02;
   x1 += ws * 0.016;
   x2 += ws * 0.009;
   c1.style.backgroundPositionX = x1 + 'px';
@@ -1519,7 +1518,7 @@ function frame() {
     ctx.globalCompositeOperation = 'source-over';
   }
   // shooting star
-  if (!star && S.night && !calm && Math.random() < 0.0006) shoot();
+  if (!star && S.night && Math.random() < 0.0006) shoot();
   if (star) {
     star.life++;
     star.x += star.vx;

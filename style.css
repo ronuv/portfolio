@@ -934,20 +934,6 @@ input.nm {
     padding: 0.7rem 1rem;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .glow,
-  .tail {
-    animation: none;
-  }
-  .stage {
-    transition-duration: 0.01s;
-  }
-  #page li,
-  #page li span,
-  #page .in > * {
-    animation: none;
-  }
-}
 #tip,
 #hint {
   position: fixed;
@@ -1159,11 +1145,6 @@ body.night .bub {
   }
   100% {
     transform: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cstat.pop {
-    animation: none;
   }
 }
 .cstat {

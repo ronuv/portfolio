@@ -337,16 +337,3 @@ html.cord-in::after {
   z-index: 9999;
   background: var(--cord-cover, #fff);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .cord,
-  .cord-sign,
-  .cord-tag i {
-    animation: none;
-  }
-  .cord-wipe,
-  .cord-spring .cord-line,
-  .cord-spring .cord-bead {
-    transition: none;
-  }
-}

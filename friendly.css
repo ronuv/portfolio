@@ -986,17 +986,11 @@ h3 {
   }
 }
 
+/* Animations stay on even with the OS "reduce motion" / Windows "Animation effects: off"
+   setting (many people have it on without knowing, which froze the whole page).
+   The motion here is small and decorative, so only the long smooth scroll is dropped. */
 @media (prefers-reduced-motion: reduce) {
   :root {
     scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-    animation: none !important;
-  }
-  .tail-a {
-    visibility: visible;
   }
 }

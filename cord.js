@@ -14,7 +14,6 @@
       look: me.dataset.look === 'tag' ? 'tag' : 'nature', // how the cord looks on this page
     },
     root = document.documentElement,
-    calm = matchMedia('(prefers-reduced-motion: reduce)'),
     KEY = 'cordIn';
   let arriving = null;
   try {
@@ -76,10 +75,6 @@
       try {
         sessionStorage.setItem(KEY, JSON.stringify(dest));
       } catch (e) {}
-      if (calm.matches) {
-        location.href = cfg.href;
-        return;
-      }
       const w = document.createElement('div');
       w.className = 'cord-wipe cord-wipe-' + cfg.side;
       w.style.background = cfg.color;
@@ -124,7 +119,6 @@
         moved = false;
         return;
       }
-      if (calm.matches) return go();
       a.classList.add('cord-spring');
       set(GO + 10);
       setTimeout(go, 260);
@@ -132,7 +126,7 @@
     a.addEventListener('dragstart', (e) => e.preventDefault());
 
     // arriving: the cover continues its sweep and slides off the far side
-    if (arriving && !calm.matches) {
+    if (arriving) {
       const w = document.createElement('div');
       w.className = 'cord-wipe cord-wipe-' + arriving.side + ' cord-wipe-on';
       w.style.background = arriving.color;
