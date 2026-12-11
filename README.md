@@ -1,18 +1,51 @@
 # ronuv
 
-A one-page interactive portfolio: a cat on a grassy hill.
+My developer portfolio, in two versions you can switch between with a pull cord.
+
+**Live:** https://ronuv.github.io/portfolio/
+
+## The two versions
+
+- **Playful** (`index.html`): a one-page interactive scene with a smoking cat on a grassy hill.
+  Pages for about, now, skills, side projects and contact, plus day and night, weather, fireflies,
+  ambient sound, two mini games with a shared leaderboard, and a settings page (press `S`) for
+  sound, animations, smoke, wind and rain or snow.
+- **Friendly** (`friendly.html`): a calm, formal one-pager for recruiters. A tile menu (selected
+  work, profile, toolkit, contact) where each section opens in place, with a contact form that
+  sends to the same inbox as the playful version.
+
+## Pull cord
+
+A cord hangs from the top of each page: on the left edge of the playful version and on the right
+edge of the friendly one. Pull it (or click it, or use the keyboard) to switch versions with a
+sweep transition. It is a drop-in script, configured with `data-` attributes:
+
+```html
+<link rel="stylesheet" href="cord.css" />
+<script
+  src="cord.js"
+  data-href="friendly.html"
+  data-side="left"
+  data-color="#f5efe3"
+  data-label="Switch to the friendly version of this portfolio"
+  data-tip="Pull me"
+></script>
+```
+
+Load it in `<head>` without `defer`, so the arrival transition covers the page before it paints.
 
 ## Files
 
-- `index.html`: the page structure
-- `style.css`: all styling
-- `script.js`: scenes, interactions, smoke, weather, sound, games
-- `content.js`: the text of every page (edit this to change what pages say)
-- `config.js`: backend settings (Supabase URL and key)
+- `index.html`, `style.css`, `script.js`: the playful version (scenes, interactions, smoke,
+  weather, sound, games, settings)
+- `content.js`: the text of every page in the playful version (edit this to change what pages say)
+- `friendly.html`, `friendly.css`, `friendly.js`: the friendly version
+- `cord.js`, `cord.css`: the pull cord that switches between the two
+- `config.js`: backend settings (Supabase URL and key), shared by both versions
 - `assets/`: images
-- `build-single-file.py`: optional, bundles everything into one HTML file
+- `build-single-file.py`: optional, bundles the playful version into one HTML file
 
-Run: open `index.html`, or `python3 -m http.server 8000`.
+Run: open `index.html`, or `python3 -m http.server 8000`. The live site is served by GitHub Pages.
 
 ## Shared leaderboard and contact messages (free, Supabase)
 
