@@ -187,7 +187,7 @@ h1 {
 
 /* the tile menu */
 .board {
-  --cat: 84px; /* room for the cat */
+  --cat: 108px; /* room for the cat and its shelf */
   position: relative;
   min-height: 0;
   padding-top: var(--cat);
@@ -335,11 +335,20 @@ h1 {
   transform: translateX(6px);
 }
 
-/* the pixel cat, sitting on top of the tiles */
+/* the pixel cat, sitting on a little wooden shelf above the tiles */
+.shelf {
+  position: absolute;
+  right: calc(12% - 24px);
+  top: calc(var(--cat) - 28px);
+  width: 128px;
+  height: 24px;
+  shape-rendering: crispEdges;
+  pointer-events: none;
+}
 .pxcat {
   position: absolute;
   right: 12%;
-  top: calc(var(--cat) - 86px);
+  top: calc(var(--cat) - 28px - 86px); /* sitting on the shelf */
   width: 80px;
   height: 88px;
   shape-rendering: crispEdges;
@@ -434,12 +443,35 @@ h1 {
   font-size: 0.8rem;
   opacity: 0.65;
 }
-.ptabs a:hover {
-  background: #fff;
+.ptabs a {
+  transition:
+    background 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
 }
+.ptabs a[href='#work'] {
+  --tab: #dfe9df;
+}
+.ptabs a[href='#profile'] {
+  --tab: var(--t-profile);
+}
+.ptabs a[href='#toolkit'] {
+  --tab: var(--t-toolkit);
+}
+.ptabs a[href='#contact'] {
+  --tab: var(--t-contact);
+}
+.ptabs a:hover {
+  background: color-mix(in srgb, var(--tab) 60%, var(--paper));
+}
+/* the open section's button takes the colour of its panel */
 .ptabs a[aria-current='page'] {
-  background: var(--ink);
-  color: #fff;
+  background: var(--tab);
+  box-shadow: 3px 3px 0 var(--line);
+  transform: translate(-1px, -1px);
+}
+.ptabs a[aria-current='page'] span {
+  opacity: 1;
 }
 .pclose {
   flex: none;
@@ -831,17 +863,24 @@ h3 {
     grid-template-rows: minmax(0, 1fr);
   }
   .board {
-    --cat: 64px;
+    --cat: 84px;
   }
   .pxcat {
     width: 58px;
     height: 64px;
-    top: calc(var(--cat) - 62px);
+    top: calc(var(--cat) - 22px - 62px);
     right: 10%;
+  }
+  .shelf {
+    width: 96px;
+    height: 18px;
+    top: calc(var(--cat) - 22px);
+    right: calc(10% - 19px);
   }
   .board.open {
     --cat: 0px;
   }
+  .board.open .shelf,
   .board.open .pxcat {
     display: none;
   }
