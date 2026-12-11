@@ -70,7 +70,6 @@ const S = {
   alt: false,
   page: null,
   face: false,
-  burn: true,
   weather: 'none',
 };
 function size() {
@@ -1144,6 +1143,7 @@ async function submitScore(g) {
   openPage('scores', null);
 }
 // audio (synthesised, off by default)
+const VOL_CAP = 0.2; // the loudest it ever gets: 100% on the volume slider plays at this level
 let AC = null,
   mg,
   wg,
@@ -1209,15 +1209,15 @@ function audioUpdate() {
     on = ST.sound,
     wn = ws / 30,
     wet = S.weather !== 'none';
-  mg.gain.setTargetAtTime(on ? ST.vol : 0, t, 0.4);
+  mg.gain.setTargetAtTime(on ? ST.vol * VOL_CAP : 0, t, 0.4);
   wg.gain.setTargetAtTime(
     on ? (0.05 + 0.5 * wn + (wet ? 0.12 : 0)) * (S.night ? 0.8 : 1) : 0,
     t,
     0.8,
   );
   wf.frequency.setTargetAtTime(300 + 500 * wn + 150 * Math.sin(T * 0.01), t, 0.3);
-  rg.gain.setTargetAtTime(on && S.weather === 'rain' ? 0.28 : 0, t, 0.8);
-  cg.gain.setTargetAtTime(on && S.night && S.weather !== 'rain' ? 0.55 : 0, t, 0.8);
+  rg.gain.setTargetAtTime(on && S.weather === 'rain' ? 0.16 : 0, t, 0.8);
+  cg.gain.setTargetAtTime(on && S.night && S.weather !== 'rain' ? 0.12 : 0, t, 0.8);
 }
 function chirp() {
   if (!AC || !ST.sound || !S.night || S.weather === 'rain') return;
@@ -1225,21 +1225,21 @@ function chirp() {
     g = AC.createGain(),
     t0 = AC.currentTime + 0.02,
     n = 3 + ((Math.random() * 3) | 0);
-  o.frequency.value = 4200 + Math.random() * 1000;
+  o.frequency.value = 3200 + Math.random() * 600;
   g.gain.value = 0;
   o.connect(g);
   g.connect(cg);
   for (let i = 0; i < n; i++) {
     g.gain.setValueAtTime(0, t0 + i * 0.07);
-    g.gain.linearRampToValueAtTime(0.5, t0 + i * 0.07 + 0.015);
+    g.gain.linearRampToValueAtTime(0.3, t0 + i * 0.07 + 0.015);
     g.gain.linearRampToValueAtTime(0, t0 + i * 0.07 + 0.05);
   }
   o.start(t0);
   o.stop(t0 + n * 0.07 + 0.1);
 }
 setInterval(() => {
-  if (Math.random() < 0.6) chirp();
-}, 650);
+  if (Math.random() < 0.25) chirp();
+}, 1500);
 addEventListener(
   'pointerdown',
   () => {
@@ -1250,7 +1250,7 @@ addEventListener(
 // joint
 function sched() {
   clearTimeout(bt);
-  if (S.burn && lit) bt = setTimeout(out, 15000 + Math.random() * 12000);
+  if (lit) bt = setTimeout(out, 15000 + Math.random() * 12000);
 }
 function out() {
   lit = false;
@@ -1268,12 +1268,9 @@ $('joint').addEventListener('click', (e) => {
     light();
     return;
   }
-  S.burn = !S.burn;
   stage.classList.add('flare');
   setTimeout(() => stage.classList.remove('flare'), 500);
-  burst(S.burn ? 2 : 5);
-  if (S.burn) sched();
-  else clearTimeout(bt);
+  burst(2);
 });
 sched();
 // smoke strands, weather, fireflies, shooting stars
@@ -1562,13 +1559,7 @@ const tipEl = $('tip'),
   hintEl = $('hint'),
   coarse = matchMedia('(pointer:coarse)').matches;
 function tipText(el) {
-  return el.id === 'joint'
-    ? lit
-      ? S.burn
-        ? 'Auto burnout: on'
-        : 'Auto burnout: off'
-      : 'Light it'
-    : el.dataset.tip;
+  return el.id === 'joint' ? (lit ? 'Take a puff' : 'Light it') : el.dataset.tip;
 }
 function placeTip(e) {
   tipEl.style.left =
