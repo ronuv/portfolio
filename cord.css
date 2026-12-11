@@ -1,0 +1,352 @@
+/* Pull cord that switches between the two versions of the portfolio (see cord.js). */
+@property --tug {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+.cord {
+  --len: clamp(70px, 14vh, 130px); /* resting length of the cord */
+  --pull: 0px;
+  --rope: #f3e6cc;
+  --rope-edge: rgba(40, 24, 10, 0.55);
+  --bead: #b9773f;
+  --bead-dark: #7a4a22;
+  position: fixed;
+  top: 0;
+  z-index: 60;
+  width: 44px; /* comfortable touch target */
+  height: calc(var(--len) + var(--pull) + var(--tug) + 44px);
+  display: block;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: grab;
+  outline: none;
+  transform-origin: 50% 0;
+  animation:
+    cord-sway 5s ease-in-out infinite,
+    cord-tug 7s ease-in-out 2s infinite;
+}
+/* once someone has grabbed it, stop tugging for attention */
+.cord-used {
+  animation: cord-sway 5s ease-in-out infinite;
+}
+.cord-left {
+  left: max(10px, env(safe-area-inset-left, 0px));
+}
+.cord-right {
+  right: max(10px, env(safe-area-inset-right, 0px));
+}
+.cord-held,
+.cord-spring,
+.cord-gone {
+  animation: none;
+}
+.cord-held {
+  cursor: grabbing;
+}
+.cord-line {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 3px;
+  margin-left: -1.5px;
+  height: calc(var(--len) + var(--pull) + var(--tug));
+  border-radius: 0 0 2px 2px;
+  background: repeating-linear-gradient(
+    160deg,
+    var(--rope) 0 3px,
+    color-mix(in srgb, var(--rope) 70%, #6b4a2a) 3px 5px
+  );
+  box-shadow:
+    0 0 0 1px var(--rope-edge),
+    0 2px 6px rgba(0, 0, 0, 0.25);
+}
+.cord-bead {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--len) + var(--pull) + var(--tug) - 3px);
+  width: 22px;
+  height: 40px;
+  margin-left: -11px;
+  border-radius: 45% 45% 40% 40% / 30% 30% 70% 70%;
+  background:
+    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.55) 0 2px, transparent 4px),
+    radial-gradient(ellipse at 40% 35%, var(--bead), var(--bead-dark) 85%);
+  box-shadow:
+    0 0 0 1px rgba(40, 20, 5, 0.5),
+    0 4px 8px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s;
+}
+.cord:hover .cord-bead,
+.cord:focus-visible .cord-bead {
+  transform: scale(1.12);
+}
+.cord-ready .cord-bead {
+  transform: scale(1.22);
+}
+.cord:focus-visible .cord-bead {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 6px #1a5fd0;
+}
+.cord-spring .cord-line,
+.cord-spring .cord-bead {
+  transition:
+    height 0.55s cubic-bezier(0.34, 1.8, 0.5, 1),
+    top 0.55s cubic-bezier(0.34, 1.8, 0.5, 1),
+    transform 0.2s;
+}
+.cord-hint {
+  position: absolute;
+  top: calc(var(--len) + var(--pull) + var(--tug) + 2px);
+  white-space: nowrap;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font:
+    600 0.78rem/1.2 'Instrument Sans',
+    system-ui,
+    sans-serif;
+  color: #fff;
+  background: #1f2a22;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+  pointer-events: none;
+}
+.cord-left .cord-hint {
+  left: 38px;
+}
+.cord-right .cord-hint {
+  right: 38px;
+}
+.cord:hover .cord-hint,
+.cord:focus-visible .cord-hint {
+  opacity: 1;
+  transform: none;
+}
+.cord-held .cord-hint,
+.cord-gone .cord-hint {
+  opacity: 0;
+}
+@keyframes cord-tug {
+  0%,
+  80%,
+  100% {
+    --tug: 0px;
+  }
+  86% {
+    --tug: 22px;
+  }
+  91% {
+    --tug: -4px;
+  }
+  95% {
+    --tug: 3px;
+  }
+}
+@keyframes cord-sway {
+  0%,
+  100% {
+    transform: rotate(-1.6deg);
+  }
+  50% {
+    transform: rotate(1.6deg);
+  }
+}
+
+/* "nature" look (the playful page): a thick rope, wooden toggle, and a chalky arrow saying pull */
+.cord-look-nature {
+  --len: clamp(90px, 17vh, 160px);
+}
+.cord-look-nature .cord-line {
+  width: 5px;
+  margin-left: -2.5px;
+}
+.cord-sign {
+  position: absolute;
+  top: calc(var(--len) + var(--pull) + var(--tug) - 58px);
+  width: 92px;
+  height: 66px;
+  color: rgba(255, 255, 255, 0.94);
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+  transition: opacity 0.25s;
+  animation: cord-nudge 2.6s ease-in-out infinite;
+}
+.cord-left .cord-sign {
+  left: 30px;
+}
+.cord-right .cord-sign {
+  right: 30px;
+}
+.cord-right .cord-sign svg {
+  transform: scaleX(-1);
+}
+.cord-sign svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cord-sign b {
+  position: absolute;
+  top: -16px;
+  font:
+    800 1.45rem/1 'Bricolage Grotesque',
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.02em;
+  transform: rotate(-8deg);
+}
+.cord-left .cord-sign b {
+  left: 72px;
+}
+.cord-right .cord-sign b {
+  right: 72px;
+  transform: rotate(8deg);
+}
+.cord-held .cord-sign,
+.cord-gone .cord-sign {
+  opacity: 0;
+}
+@keyframes cord-nudge {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: -4px 5px;
+  }
+}
+
+/* "tag" look (the friendly page): a dark cord with a bold label hanging from it */
+.cord-look-tag {
+  --len: clamp(70px, 13vh, 120px);
+  width: 64px;
+  height: calc(var(--len) + var(--pull) + var(--tug) + 112px);
+}
+.cord-look-tag .cord-line {
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--tag-rope, #1f2a22);
+  box-shadow: none;
+}
+.cord .cord-bead.cord-tag {
+  width: 54px;
+  height: 104px;
+  margin-left: -27px;
+  padding-top: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  padding-bottom: 8px;
+  border: 2px solid #1f2a22;
+  border-radius: 10px;
+  background: var(--tag-bg, #e9b949);
+  color: #1f2a22;
+  box-shadow: 4px 4px 0 #1f2a22;
+}
+.cord-tag::before {
+  /* the hole the cord goes through */
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border: 2px solid #1f2a22;
+  border-radius: 50%;
+  background: var(--tag-hole, #f5efe3);
+}
+.cord-tag b {
+  writing-mode: vertical-rl;
+  font:
+    800 1.1rem/1 'Bricolage Grotesque',
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.cord-tag i {
+  font-style: normal;
+  font-weight: 700;
+  font-size: 1.1rem;
+  line-height: 1;
+  animation: cord-arrow 1.6s ease-in-out infinite;
+}
+@keyframes cord-arrow {
+  0%,
+  100% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+.cord:hover .cord-bead.cord-tag,
+.cord:focus-visible .cord-bead.cord-tag {
+  transform: rotate(-4deg) scale(1.04);
+}
+.cord-ready .cord-bead.cord-tag {
+  transform: scale(1.08);
+}
+.cord-look-tag:focus-visible .cord-bead {
+  box-shadow:
+    4px 4px 0 #1f2a22,
+    0 0 0 4px #fff,
+    0 0 0 7px #1a5fd0;
+}
+
+/* the sweep between pages */
+.cord-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  transition: transform 0.56s cubic-bezier(0.7, 0, 0.3, 1);
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.25);
+}
+.cord-wipe-left {
+  transform: translateX(-102%);
+}
+.cord-wipe-right {
+  transform: translateX(102%);
+}
+.cord-wipe.cord-wipe-on {
+  transform: none;
+}
+.cord-wipe-left.cord-wipe-off {
+  transform: translateX(102%);
+}
+.cord-wipe-right.cord-wipe-off {
+  transform: translateX(-102%);
+}
+html.cord-in::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--cord-cover, #fff);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cord,
+  .cord-sign,
+  .cord-tag i {
+    animation: none;
+  }
+  .cord-wipe,
+  .cord-spring .cord-line,
+  .cord-spring .cord-bead {
+    transition: none;
+  }
+}
