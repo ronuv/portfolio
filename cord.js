@@ -3,14 +3,36 @@
 // <script src="cord.js" data-href="friendly.html" data-side="left" data-color="#f5efe3"
 //   data-label="Switch to the friendly version" data-tip="Pull me" data-look="nature"></script>
 // data-look: "nature" (rope, wooden toggle and a chalky arrow) or "tag" (a bold hanging label).
+// data-color-day (optional): the colour to use instead of data-color when the cat page will open
+// in daytime, so the blind matches the sky it rolls up to.
+// Switching pages: a roller blind drops over the page with the pixel cat on its rail (in one of
+// seven poses, picked at random), and on the next page its slats tilt open and it rolls back up.
 // Sounds: small synthesised noises (no files) for hover, grab, stretch, release and switch. They
 // follow the cat page's "Sound volume" setting (shared localStorage), and are silent at 0.
 (() => {
-  const me = document.currentScript,
-    cfg = {
+  const me = document.currentScript;
+  // will the cat page open at night? If day/night was switched by hand during this visit, the
+  // cat page remembers that (script.js, 'ronuvScene'); otherwise the same rule as script.js:
+  // its "Night mode in the evening" setting (on unless turned off), from 19:00 until 06:00
+  const catNight = () => {
+    let auto = true;
+    try {
+      const sc = JSON.parse(sessionStorage.getItem('ronuvScene') || 'null');
+      if (sc && typeof sc.night === 'boolean') return sc.night;
+      auto = JSON.parse(localStorage.getItem('ronuv') || '{}').autotime !== false;
+    } catch (e) {}
+    const h = new Date().getHours();
+    return auto && (h >= 19 || h < 6);
+  };
+  const cfg = {
       href: me.dataset.href,
       side: me.dataset.side === 'right' ? 'right' : 'left',
-      color: me.dataset.color || '#222',
+      // checked at the moment of pulling, so the colour stays right if the evening comes meanwhile
+      get color() {
+        return (
+          (me.dataset.colorDay && !catNight() ? me.dataset.colorDay : me.dataset.color) || '#222'
+        );
+      },
       label: me.dataset.label || 'Switch version',
       tip: me.dataset.tip || 'Pull me',
       look: me.dataset.look === 'tag' ? 'tag' : 'nature', // how the cord looks on this page
@@ -130,6 +152,54 @@
       noise(t + rnd(0.07, 0.09), 0.035, rnd(2000, 2400), 3, 0.35);
       noise(t + 0.08, 0.45, 400, 0.7, 0.18, 'bandpass', 2600);
     },
+    // the blind coming down (times match the drop in cord.css): the cord zips through the
+    // lock, the slats rattle as they unstack, the bottom rail lands with a thunk and bounces,
+    // and the slats settle
+    blindDown() {
+      const t = AC.currentTime,
+        land = 0.385;
+      // cord zipping through the ratchet: clicks that speed up as the blind falls
+      for (let i = 0, at = 0; at < land - 0.02; i++) {
+        noise(t + at, 0.012, rnd(3200, 4200), 9, 0.1 + 0.08 * (at / land));
+        at += Math.max(0.014, 0.045 - i * 0.003);
+      }
+      // a soft rush of air and cord
+      noise(t, land, 700, 0.8, 0.07, 'bandpass', 2600);
+      // slats unstacking: loose, uneven little clacks
+      for (let i = 0; i < 12; i++)
+        noise(t + rnd(0.04, land), 0.018, rnd(1600, 3000), 5, rnd(0.06, 0.14));
+      // the rail lands
+      tone(t + land, 0.16, rnd(140, 160), 0.3, 'triangle', 85);
+      noise(t + land, 0.08, 500, 1, 0.3, 'lowpass');
+      // every slat knocks into the one below, then a small bounce and a last settle
+      for (let i = 0; i < 9; i++)
+        noise(
+          t + land + 0.01 + i * rnd(0.012, 0.02),
+          0.02,
+          rnd(1800, 3200),
+          5,
+          0.22 / (1 + i * 0.4),
+        );
+      tone(t + 0.545, 0.08, rnd(170, 190), 0.1, 'triangle', 120);
+      for (let i = 0; i < 4; i++) noise(t + 0.55 + i * 0.018, 0.015, rnd(2200, 3200), 5, 0.06);
+    },
+    // the blind going up (times match blind-open and blind-roll): the slats tilt open with a
+    // quick ripple, then the cord ratchets as the blind is drawn up, slats clattering together
+    blindUp() {
+      const t = AC.currentTime;
+      for (let i = 0; i < 10; i++) noise(t + i * 0.022, 0.015, 2400 + i * 60, 7, 0.1);
+      noise(t, 0.3, 1500, 1.5, 0.04, 'bandpass', 3000);
+      const t2 = t + 0.38;
+      for (let i = 0, at = 0; at < 0.75; i++) {
+        noise(t2 + at, 0.012, rnd(3000, 4000) + i * 25, 9, 0.12);
+        at += 0.022 + i * 0.0025; // slowing down as it reaches the top
+      }
+      for (let i = 0; i < 14; i++)
+        noise(t2 + rnd(0, 0.75), 0.02, rnd(1700, 3000), 5, rnd(0.05, 0.12));
+      noise(t2, 0.75, 2400, 0.8, 0.05, 'bandpass', 900);
+      noise(t2 + 0.8, 0.03, 2600, 4, 0.2); // the rail tucks in at the top
+      tone(t2 + 0.8, 0.06, 420, 0.08, 'triangle', 300);
+    },
     // let go too early: the cord springs back and the toggle rattles against the rope
     spring(k) {
       const t = AC.currentTime,
@@ -143,6 +213,70 @@
     try {
       if (audio()) SFX[name](arg);
     } catch (e) {}
+  }
+  // on a page that was just opened the browser may hold audio until it has woken up (or until
+  // the visitor clicks): try to wake it, play if it does, and stay silent otherwise
+  function sfxArrive(name) {
+    try {
+      if (vol() <= 0) return;
+      if (!AC) audio();
+      if (!AC) return;
+      if (AC.state === 'running') return SFX[name]();
+      const p = AC.resume();
+      const t0 = performance.now();
+      if (p)
+        p.then(() => {
+          if (AC.state === 'running' && performance.now() - t0 < 300) SFX[name]();
+        }).catch(() => {});
+    } catch (e) {}
+  }
+
+  // the roller blind used when switching pages: slats in the page's colour, a bottom rail with a
+  // little pull ring on the cord's side, and the pixel cat on the rail in one of a few poses,
+  // picked at random each time (the next page keeps the same pose for the roll up).
+  // H is the cat's head and body from the friendly page's sprite, T its tail.
+  const H =
+      '<path fill="#2b1d14" d="M2 0h2v1h-2zM13 0h2v1h-2zM2 1h1v1h-1zM4 1h1v1h-1zM12 1h1v1h-1zM14 1h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM11 2h1v1h-1zM14 2h1v1h-1zM1 3h1v1h-1zM6 3h5v1h-5zM15 3h1v1h-1zM1 4h1v1h-1zM15 4h1v1h-1zM0 5h1v1h-1zM16 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM12 6h1v1h-1zM16 6h1v1h-1zM0 7h1v1h-1zM3 7h1v1h-1zM5 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM16 7h1v1h-1zM0 8h1v1h-1zM16 8h1v1h-1zM1 9h1v1h-1zM8 9h1v1h-1zM15 9h1v1h-1zM2 10h1v1h-1zM7 10h1v1h-1zM9 10h1v1h-1zM14 10h1v1h-1zM3 11h2v1h-2zM12 11h2v1h-2zM3 12h1v1h-1zM13 12h1v1h-1zM2 13h1v1h-1zM14 13h1v1h-1zM2 14h1v1h-1zM14 14h1v1h-1zM2 15h1v1h-1zM14 15h1v1h-1zM1 16h1v1h-1zM15 16h1v1h-1zM1 17h1v1h-1zM15 17h1v1h-1zM1 18h1v1h-1zM15 18h1v1h-1zM1 19h1v1h-1zM4 19h1v1h-1zM12 19h1v1h-1zM15 19h2v1h-2zM19 19h1v1h-1zM1 20h1v1h-1zM4 20h1v1h-1zM12 20h1v1h-1zM15 20h1v1h-1zM18 20h1v1h-1zM2 21h16v1h-16z"/><path fill="#c4a07c" d="M3 1h1v1h-1zM13 1h1v1h-1zM3 2h1v1h-1zM13 2h1v1h-1zM1 8h1v1h-1zM7 8h1v1h-1zM9 8h1v1h-1zM15 8h1v1h-1zM2 9h5v1h-5zM10 9h5v1h-5zM3 10h3v1h-3zM11 10h3v1h-3zM7 18h1v1h-1zM9 18h1v1h-1zM7 19h1v1h-1zM9 19h1v1h-1z"/><path fill="#8f6b4b" d="M4 2h1v1h-1zM12 2h1v1h-1zM2 3h4v1h-4zM11 3h4v1h-4zM2 4h4v1h-4zM7 4h1v1h-1zM9 4h1v1h-1zM11 4h4v1h-4zM1 5h5v1h-5zM7 5h1v1h-1zM9 5h1v1h-1zM11 5h5v1h-5zM1 6h3v1h-3zM5 6h7v1h-7zM13 6h3v1h-3zM1 7h2v1h-2zM4 7h1v1h-1zM6 7h5v1h-5zM12 7h1v1h-1zM14 7h2v1h-2zM2 8h5v1h-5zM10 8h5v1h-5zM4 12h2v1h-2zM11 12h2v1h-2zM3 13h1v1h-1zM5 13h1v1h-1zM11 13h1v1h-1zM13 13h1v1h-1zM3 14h2v1h-2zM6 14h1v1h-1zM10 14h1v1h-1zM12 14h2v1h-2zM4 15h3v1h-3zM10 15h3v1h-3zM2 16h2v1h-2zM5 16h2v1h-2zM10 16h2v1h-2zM13 16h2v1h-2zM2 17h1v1h-1zM4 17h3v1h-3zM10 17h3v1h-3zM14 17h1v1h-1zM2 18h3v1h-3zM6 18h1v1h-1zM10 18h1v1h-1zM12 18h3v1h-3zM2 19h2v1h-2zM5 19h2v1h-2zM10 19h2v1h-2zM13 19h2v1h-2zM18 19h1v1h-1zM5 20h7v1h-7zM16 20h2v1h-2z"/><path fill="#5b3f2b" d="M6 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM4 13h1v1h-1zM12 13h1v1h-1zM5 14h1v1h-1zM11 14h1v1h-1zM3 15h1v1h-1zM13 15h1v1h-1zM4 16h1v1h-1zM12 16h1v1h-1zM3 17h1v1h-1zM13 17h1v1h-1zM5 18h1v1h-1zM11 18h1v1h-1zM17 19h1v1h-1z"/><path fill="#d47f86" d="M8 8h1v1h-1z"/><path fill="#f1e4d0" d="M7 9h1v1h-1zM9 9h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM10 10h1v1h-1zM5 11h7v1h-7zM6 12h5v1h-5zM6 13h5v1h-5zM7 14h3v1h-3zM7 15h3v1h-3zM7 16h3v1h-3zM7 17h3v1h-3zM8 18h1v1h-1zM8 19h1v1h-1zM2 20h2v1h-2zM13 20h2v1h-2z"/>',
+    T =
+      '<path fill="#2b1d14" d="M17 15h2v1h-2zM17 16h1v1h-1zM19 16h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM17 18h1v1h-1zM19 18h1v1h-1z"/><path fill="#8f6b4b" d="M18 16h1v1h-1zM18 18h1v1h-1z"/><path fill="#5b3f2b" d="M18 17h1v1h-1z"/>';
+  const POSES = {
+    hang:
+      '<svg class="cord-blind-cat" viewBox="0 0 23 32" aria-hidden="true"><path fill="#2b1d14" d="M0 0h4v1h-4zM19 0h4v1h-4zM0 1h1v1h-1zM3 1h1v1h-1zM19 1h1v1h-1zM22 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM19 2h1v1h-1zM22 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM19 3h1v1h-1zM22 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM19 4h1v1h-1zM22 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM19 5h1v1h-1zM22 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM19 6h1v1h-1zM22 6h1v1h-1zM0 7h1v1h-1zM3 7h1v1h-1zM19 7h1v1h-1zM22 7h1v1h-1zM0 8h1v1h-1zM3 8h1v1h-1zM19 8h1v1h-1zM22 8h1v1h-1zM0 9h1v1h-1zM3 9h1v1h-1zM19 9h1v1h-1zM22 9h1v1h-1zM0 10h1v1h-1zM3 10h1v1h-1zM19 10h1v1h-1zM22 10h1v1h-1zM0 11h1v1h-1zM3 11h1v1h-1zM19 11h1v1h-1zM22 11h1v1h-1zM0 12h1v1h-1zM3 12h1v1h-1zM19 12h1v1h-1zM22 12h1v1h-1zM0 13h1v1h-1zM3 13h1v1h-1zM19 13h1v1h-1zM22 13h1v1h-1zM6 15h1v1h-1zM16 15h1v1h-1zM6 16h1v1h-1zM16 16h1v1h-1zM6 17h1v1h-1zM16 17h1v1h-1zM6 18h1v1h-1zM16 18h1v1h-1zM6 19h1v1h-1zM16 19h1v1h-1zM6 20h1v1h-1zM16 20h1v1h-1zM6 21h1v1h-1zM16 21h1v1h-1zM6 22h1v1h-1zM9 22h5v1h-5zM16 22h1v1h-1zM7 23h1v1h-1zM9 23h2v1h-2zM12 23h2v1h-2zM15 23h1v1h-1zM7 24h1v1h-1zM9 24h2v1h-2zM12 24h2v1h-2zM15 24h1v1h-1zM7 25h1v1h-1zM9 25h2v1h-2zM12 25h2v1h-2zM15 25h1v1h-1zM7 26h4v1h-4zM12 26h4v1h-4zM10 27h1v1h-1zM12 27h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM11 29h1v1h-1zM13 29h1v1h-1zM11 30h1v1h-1zM13 30h1v1h-1zM12 31h2v1h-2z"/><path fill="#f1e4d0" d="M1 1h2v1h-2zM20 1h2v1h-2zM1 2h2v1h-2zM20 2h2v1h-2zM9 15h5v1h-5zM9 16h5v1h-5zM9 17h5v1h-5zM10 18h3v1h-3zM10 19h3v1h-3zM8 25h1v1h-1zM14 25h1v1h-1z"/><path fill="#8f6b4b" d="M1 3h2v1h-2zM20 3h2v1h-2zM1 4h2v1h-2zM20 4h2v1h-2zM1 5h2v1h-2zM20 5h2v1h-2zM1 6h2v1h-2zM20 6h2v1h-2zM1 7h2v1h-2zM20 7h2v1h-2zM1 8h2v1h-2zM20 8h2v1h-2zM1 9h2v1h-2zM20 9h2v1h-2zM1 10h2v1h-2zM20 10h2v1h-2zM1 11h2v1h-2zM20 11h2v1h-2zM1 12h2v1h-2zM20 12h2v1h-2zM1 13h2v1h-2zM20 13h2v1h-2zM7 15h2v1h-2zM14 15h2v1h-2zM7 16h1v1h-1zM15 16h1v1h-1zM7 17h2v1h-2zM14 17h2v1h-2zM8 18h2v1h-2zM13 18h2v1h-2zM7 19h3v1h-3zM13 19h3v1h-3zM7 20h1v1h-1zM9 20h5v1h-5zM15 20h1v1h-1zM7 21h9v1h-9zM7 22h2v1h-2zM14 22h2v1h-2zM8 23h1v1h-1zM11 23h1v1h-1zM14 23h1v1h-1zM8 24h1v1h-1zM11 24h1v1h-1zM14 24h1v1h-1zM11 26h1v1h-1zM11 27h1v1h-1zM12 29h1v1h-1zM12 30h1v1h-1z"/><path fill="#5b3f2b" d="M8 16h1v1h-1zM14 16h1v1h-1zM7 18h1v1h-1zM15 18h1v1h-1zM8 20h1v1h-1zM14 20h1v1h-1zM11 25h1v1h-1zM11 28h1v1h-1z"/><svg x="3" y="3" width="17" height="12" viewBox="0 0 17 12">' +
+      H +
+      '</svg></svg>', // hanging from the rail by both paws
+    onepaw:
+      '<svg class="cord-blind-cat" viewBox="0 0 23 32" aria-hidden="true"><path fill="#2b1d14" d="M0 0h4v1h-4zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM0 7h1v1h-1zM3 7h1v1h-1zM0 8h1v1h-1zM3 8h1v1h-1zM0 9h1v1h-1zM3 9h1v1h-1zM0 10h1v1h-1zM3 10h1v1h-1zM0 11h1v1h-1zM3 11h1v1h-1zM0 12h1v1h-1zM3 12h1v1h-1zM0 13h1v1h-1zM3 13h1v1h-1zM6 15h1v1h-1zM16 15h2v1h-2zM19 15h1v1h-1zM6 16h1v1h-1zM16 16h2v1h-2zM19 16h1v1h-1zM6 17h1v1h-1zM16 17h2v1h-2zM19 17h1v1h-1zM6 18h1v1h-1zM16 18h2v1h-2zM19 18h1v1h-1zM6 19h1v1h-1zM16 19h2v1h-2zM19 19h1v1h-1zM6 20h1v1h-1zM16 20h2v1h-2zM19 20h1v1h-1zM6 21h1v1h-1zM16 21h2v1h-2zM19 21h1v1h-1zM6 22h1v1h-1zM9 22h5v1h-5zM16 22h2v1h-2zM19 22h1v1h-1zM7 23h1v1h-1zM9 23h2v1h-2zM12 23h2v1h-2zM15 23h1v1h-1zM17 23h3v1h-3zM7 24h1v1h-1zM9 24h2v1h-2zM12 24h2v1h-2zM15 24h1v1h-1zM7 25h1v1h-1zM9 25h2v1h-2zM12 25h2v1h-2zM15 25h1v1h-1zM7 26h4v1h-4zM12 26h4v1h-4zM10 27h1v1h-1zM12 27h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM11 29h1v1h-1zM13 29h1v1h-1zM11 30h1v1h-1zM13 30h1v1h-1zM12 31h2v1h-2z"/><path fill="#f1e4d0" d="M1 1h2v1h-2zM1 2h2v1h-2zM9 15h5v1h-5zM9 16h5v1h-5zM9 17h5v1h-5zM10 18h3v1h-3zM10 19h3v1h-3zM18 22h1v1h-1zM8 25h1v1h-1zM14 25h1v1h-1z"/><path fill="#8f6b4b" d="M1 3h2v1h-2zM1 4h2v1h-2zM1 5h2v1h-2zM1 6h2v1h-2zM1 7h2v1h-2zM1 8h2v1h-2zM1 9h2v1h-2zM1 10h2v1h-2zM1 11h2v1h-2zM1 12h2v1h-2zM1 13h2v1h-2zM7 15h2v1h-2zM14 15h2v1h-2zM18 15h1v1h-1zM7 16h1v1h-1zM15 16h1v1h-1zM18 16h1v1h-1zM7 17h2v1h-2zM14 17h2v1h-2zM18 17h1v1h-1zM8 18h2v1h-2zM13 18h2v1h-2zM18 18h1v1h-1zM7 19h3v1h-3zM13 19h3v1h-3zM18 19h1v1h-1zM7 20h1v1h-1zM9 20h5v1h-5zM15 20h1v1h-1zM18 20h1v1h-1zM7 21h9v1h-9zM18 21h1v1h-1zM7 22h2v1h-2zM14 22h2v1h-2zM8 23h1v1h-1zM11 23h1v1h-1zM14 23h1v1h-1zM8 24h1v1h-1zM11 24h1v1h-1zM14 24h1v1h-1zM11 26h1v1h-1zM11 27h1v1h-1zM12 29h1v1h-1zM12 30h1v1h-1z"/><path fill="#5b3f2b" d="M8 16h1v1h-1zM14 16h1v1h-1zM7 18h1v1h-1zM15 18h1v1h-1zM8 20h1v1h-1zM14 20h1v1h-1zM11 25h1v1h-1zM11 28h1v1h-1z"/><svg x="3" y="3" width="17" height="12" viewBox="0 0 17 12">' +
+      H +
+      '</svg></svg>', // hanging by one paw, waving the other
+    sit: '<svg class="cord-blind-cat" viewBox="0 0 20 22" aria-hidden="true">' + H + T + '</svg>', // sitting on top of the rail
+    sleep:
+      '<svg class="cord-blind-cat" viewBox="0 0 24 19" aria-hidden="true"><path fill="#2b1d14" d="M15 8h6v1h-6zM14 9h1v1h-1zM21 9h1v1h-1zM13 10h1v1h-1zM22 10h1v1h-1zM12 11h1v1h-1zM23 11h1v1h-1zM2 12h1v1h-1zM23 12h1v1h-1zM1 13h1v1h-1zM23 13h1v1h-1zM1 14h1v1h-1zM23 14h1v1h-1zM1 15h1v1h-1zM23 15h1v1h-1zM1 16h1v1h-1zM5 16h1v1h-1zM9 16h1v1h-1zM23 16h1v1h-1zM1 17h9v1h-9zM22 17h1v1h-1zM10 18h12v1h-12z"/><path fill="#8f6b4b" d="M15 9h2v1h-2zM18 9h3v1h-3zM14 10h3v1h-3zM18 10h4v1h-4zM13 11h2v1h-2zM16 11h3v1h-3zM20 11h3v1h-3zM3 12h13v1h-13zM17 12h3v1h-3zM21 12h2v1h-2zM2 13h21v1h-21zM2 14h2v1h-2zM5 14h5v1h-5zM11 14h5v1h-5zM17 14h6v1h-6zM2 15h21v1h-21zM10 16h13v1h-13zM20 17h2v1h-2z"/><path fill="#5b3f2b" d="M17 9h1v1h-1zM17 10h1v1h-1zM15 11h1v1h-1zM19 11h1v1h-1zM16 12h1v1h-1zM20 12h1v1h-1zM4 14h1v1h-1zM10 14h1v1h-1zM16 14h1v1h-1zM10 17h10v1h-10z"/><path fill="#f1e4d0" d="M2 16h3v1h-3zM6 16h3v1h-3z"/><svg x="0" y="7" width="17" height="12" viewBox="0 0 17 12">' +
+      H +
+      '<path fill="#8f6b4b" d="M3 6h3v2h-3zM11 6h3v2h-3z"/><path fill="#2b1d14" d="M3 7h3v1h-3zM11 7h3v1h-3z"/></svg><path fill="#f1e4d0" d="M20 0h3v1h-3zM21 1h1v1h-1zM20 2h3v1h-3zM16 4h3v1h-3zM17 5h1v1h-1zM16 6h3v1h-3z"/></svg>', // curled up asleep on the rail
+    chinup:
+      '<svg class="cord-blind-cat" viewBox="0 0 17 14" aria-hidden="true"><svg x="0" y="0" width="17" height="12" viewBox="0 0 17 12">' +
+      H +
+      '</svg><path fill="#2b1d14" d="M1 11h5v1h-5zM11 11h5v1h-5zM1 12h1v1h-1zM5 12h1v1h-1zM11 12h1v1h-1zM15 12h1v1h-1zM1 13h5v1h-5zM11 13h5v1h-5z"/><path fill="#f1e4d0" d="M2 12h3v1h-3zM12 12h3v1h-3z"/></svg>', // pulling itself up, chin over the rail
+    ceiling:
+      '<svg class="cord-blind-cat" viewBox="0 0 20 22" aria-hidden="true"><g transform="rotate(180 10 11)">' +
+      H +
+      T +
+      '</g></svg>', // standing upside down under the rail
+    balance:
+      '<svg class="cord-blind-cat" viewBox="0 0 23 23" aria-hidden="true"><path fill="#2b1d14" d="M6 12h1v1h-1zM16 12h1v1h-1zM0 13h7v1h-7zM16 13h7v1h-7zM0 14h1v1h-1zM22 14h1v1h-1zM0 15h7v1h-7zM16 15h7v1h-7zM6 16h1v1h-1zM16 16h1v1h-1zM6 17h1v1h-1zM16 17h1v1h-1zM6 18h1v1h-1zM10 18h3v1h-3zM16 18h1v1h-1zM7 19h1v1h-1zM9 19h1v1h-1zM13 19h1v1h-1zM15 19h1v1h-1zM7 20h1v1h-1zM9 20h1v1h-1zM13 20h1v1h-1zM15 20h1v1h-1zM6 21h1v1h-1zM9 21h1v1h-1zM13 21h1v1h-1zM16 21h1v1h-1zM6 22h4v1h-4zM13 22h4v1h-4z"/><path fill="#8f6b4b" d="M7 12h2v1h-2zM14 12h2v1h-2zM7 13h2v1h-2zM14 13h2v1h-2zM3 14h6v1h-6zM14 14h6v1h-6zM7 15h2v1h-2zM14 15h2v1h-2zM7 16h1v1h-1zM9 16h1v1h-1zM13 16h1v1h-1zM15 16h1v1h-1zM7 17h9v1h-9zM7 18h3v1h-3zM13 18h3v1h-3zM8 19h1v1h-1zM14 19h1v1h-1zM8 20h1v1h-1zM14 20h1v1h-1z"/><path fill="#f1e4d0" d="M9 12h5v1h-5zM9 13h5v1h-5zM1 14h2v1h-2zM9 14h5v1h-5zM20 14h2v1h-2zM9 15h5v1h-5zM10 16h3v1h-3zM7 21h2v1h-2zM14 21h2v1h-2z"/><path fill="#5b3f2b" d="M8 16h1v1h-1zM14 16h1v1h-1z"/><svg x="3" y="0" width="17" height="12" viewBox="0 0 17 12">' +
+      H +
+      '</svg></svg>', // balancing on the rail, arms out
+  };
+  function blind(color, side, pose) {
+    if (!POSES[pose]) pose = 'hang';
+    const w = document.createElement('div');
+    w.className = 'cord-blind cord-blind-' + side + ' cord-pose-' + pose;
+    w.style.setProperty('--blind', color);
+    w.setAttribute('aria-hidden', 'true');
+    w.innerHTML = '<span class="cord-blind-rail"><i></i>' + POSES[pose] + '</span>';
+    document.body.appendChild(w);
+    void w.offsetWidth;
+    return w;
   }
 
   function build() {
@@ -196,17 +330,18 @@
       busy = true;
       sfx('snap');
       a.classList.add('cord-gone', 'cord-used');
-      const dest = { side: cfg.side, color: cfg.color };
+      const names = Object.keys(POSES),
+        pose = names[Math.floor(Math.random() * names.length)];
+      const dest = { side: cfg.side, color: cfg.color, pose };
       try {
         sessionStorage.setItem(KEY, JSON.stringify(dest));
       } catch (e) {}
-      const w = document.createElement('div');
-      w.className = 'cord-wipe cord-wipe-' + cfg.side;
-      w.style.background = cfg.color;
-      document.body.appendChild(w);
-      void w.offsetWidth;
-      w.classList.add('cord-wipe-on');
-      setTimeout(() => (location.href = cfg.href), 560);
+      // a roller blind drops over the page (it is a pull cord, after all), with the cat hanging
+      // from its bottom rail; the next page opens its slats and rolls it back up
+      const w = blind(cfg.color, cfg.side, pose);
+      w.classList.add('cord-blind-down');
+      sfx('blindDown');
+      setTimeout(() => (location.href = cfg.href), 720);
     }
 
     a.addEventListener('pointerdown', (e) => {
@@ -269,17 +404,16 @@
     });
     a.addEventListener('dragstart', (e) => e.preventDefault());
 
-    // arriving: the cover continues its sweep and slides off the far side
+    // arriving: the blind is still down; its slats tilt open, then it rolls up and away
     if (arriving) {
-      const w = document.createElement('div');
-      w.className = 'cord-wipe cord-wipe-' + arriving.side + ' cord-wipe-on';
-      w.style.background = arriving.color;
-      document.body.appendChild(w);
+      const w = blind(arriving.color, arriving.side, arriving.pose);
+      w.classList.add('cord-blind-shut');
       root.classList.remove('cord-in');
       requestAnimationFrame(() =>
         requestAnimationFrame(() => {
-          w.classList.add('cord-wipe-off');
-          setTimeout(() => w.remove(), 700);
+          w.classList.add('cord-blind-up');
+          sfxArrive('blindUp');
+          setTimeout(() => w.remove(), 1300);
         }),
       );
     } else root.classList.remove('cord-in');
@@ -290,7 +424,7 @@
       busy = false;
       a.classList.remove('cord-gone', 'cord-ready');
       set(0, true);
-      document.querySelectorAll('.cord-wipe').forEach((w) => w.remove());
+      document.querySelectorAll('.cord-blind').forEach((w) => w.remove());
       root.classList.remove('cord-in');
     });
   }

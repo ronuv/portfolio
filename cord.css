@@ -306,29 +306,304 @@
     0 0 0 7px #1a5fd0;
 }
 
-/* the sweep between pages */
-.cord-wipe {
+/* the roller blind between pages (see blind() in cord.js) */
+@property --gap {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+.cord-blind {
+  --slat: 30px;
+  --gap: 0px; /* the open space between slats: 0 is a closed blind */
+  --s: calc(var(--slat) - var(--gap));
+  --hide: translateY(calc(-100% - 140px)); /* fully up, hanging cat included */
   position: fixed;
-  inset: 0;
+  inset: 0 0 90px; /* stops short of the floor: the cat hangs in the gap below */
   z-index: 9999;
   pointer-events: none;
-  transition: transform 0.56s cubic-bezier(0.7, 0, 0.3, 1);
-  box-shadow: 0 0 40px rgba(0, 0, 0, 0.25);
+  transform: var(--hide);
+  background: repeating-linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--blind) 78%, #fff) 0 2px,
+    var(--blind) 2px calc(var(--s) - 5px),
+    color-mix(in srgb, var(--blind) 70%, #000) calc(var(--s) - 5px) var(--s),
+    transparent var(--s) var(--slat)
+  );
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
 }
-.cord-wipe-left {
-  transform: translateX(-102%);
+/* the cords the slats hang on */
+.cord-blind::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 26px;
+  background:
+    linear-gradient(
+      90deg,
+      transparent calc(25% - 1px),
+      rgba(0, 0, 0, 0.18) 0 calc(25% + 1px),
+      transparent 0
+    ),
+    linear-gradient(
+      90deg,
+      transparent calc(75% - 1px),
+      rgba(0, 0, 0, 0.18) 0 calc(75% + 1px),
+      transparent 0
+    );
 }
-.cord-wipe-right {
-  transform: translateX(102%);
+.cord-blind-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 26px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--blind) 60%, #000),
+    color-mix(in srgb, var(--blind) 40%, #000)
+  );
+  border-top: 2px solid color-mix(in srgb, var(--blind) 30%, #000);
 }
-.cord-wipe.cord-wipe-on {
+.cord-blind-rail i {
+  /* a little pull ring hanging off the rail, on the cord's side */
+  position: absolute;
+  top: 100%;
+  width: 2px;
+  height: 22px;
+  background: color-mix(in srgb, var(--blind) 40%, #000);
+}
+.cord-blind-rail i::after {
+  content: '';
+  position: absolute;
+  left: -6px;
+  bottom: -12px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid color-mix(in srgb, var(--blind) 40%, #000);
+  border-radius: 50%;
+}
+.cord-blind-left .cord-blind-rail i {
+  left: 34px;
+}
+.cord-blind-right .cord-blind-rail i {
+  right: 34px;
+}
+.cord-blind-cat {
+  /* hangs from the rail by its front paws, and swings */
+  position: absolute;
+  left: 50%;
+  top: -7px;
+  width: 69px;
+  height: 96px;
+  margin-left: -34px;
+  shape-rendering: crispEdges;
+  transform-origin: 50% 4px;
+}
+/* leaving: the blind drops (slats a little open while it falls), lands with a bounce and shuts */
+.cord-blind-down {
+  animation:
+    blind-drop 0.62s cubic-bezier(0.55, 0, 0.75, 0.4) forwards,
+    blind-shut 0.62s ease-in forwards;
+}
+.cord-blind-down .cord-blind-cat {
+  animation: blind-cat-land 0.62s forwards;
+}
+@keyframes blind-drop {
+  0% {
+    transform: var(--hide);
+  }
+  62% {
+    transform: none;
+  }
+  76% {
+    transform: translateY(-4%);
+  }
+  88% {
+    transform: none;
+  }
+  94% {
+    transform: translateY(-1%);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes blind-shut {
+  0%,
+  55% {
+    --gap: 12px;
+  }
+  100% {
+    --gap: 0px;
+  }
+}
+/* falling it streams out a little; the sudden stop swings it, then it settles */
+@keyframes blind-cat-land {
+  0%,
+  55% {
+    transform: rotate(-4deg) scaleY(0.94);
+  }
+  66% {
+    transform: rotate(16deg) scaleY(1.06);
+  }
+  78% {
+    transform: rotate(-11deg);
+  }
+  90% {
+    transform: rotate(6deg);
+  }
+  100% {
+    transform: rotate(-2deg);
+  }
+}
+/* the other poses (see POSES in cord.js). Sitting on top of the rail: */
+.cord-pose-sit .cord-blind-cat,
+.cord-pose-sleep .cord-blind-cat,
+.cord-pose-chinup .cord-blind-cat,
+.cord-pose-balance .cord-blind-cat {
+  top: auto;
+  bottom: calc(100% - 3px);
+  transform-origin: 50% 100%;
+}
+.cord-pose-sit .cord-blind-cat {
+  width: 60px;
+  height: 66px;
+  margin-left: -30px;
+}
+.cord-pose-sleep .cord-blind-cat {
+  width: 72px;
+  height: 57px;
+  margin-left: -36px;
+}
+.cord-pose-chinup .cord-blind-cat {
+  bottom: calc(100% - 9px); /* paws over the front of the rail */
+  width: 51px;
+  height: 42px;
+  margin-left: -25px;
+}
+.cord-pose-balance .cord-blind-cat {
+  width: 69px;
+  height: 69px;
+  margin-left: -34px;
+}
+/* standing upside down under the rail */
+.cord-pose-ceiling .cord-blind-cat {
+  top: calc(100% - 2px);
+  width: 60px;
+  height: 66px;
+  margin-left: -30px;
+  transform-origin: 50% 0;
+}
+/* hanging by one paw: it swings from that paw */
+.cord-pose-onepaw .cord-blind-cat {
+  transform-origin: 7% 4px;
+}
+/* the cats on top float up a little as the blind drops, land with a squash and bounce; on the
+   way up they crouch as it starts to move, then hop */
+.cord-blind-down:is(.cord-pose-sit, .cord-pose-sleep, .cord-pose-chinup) .cord-blind-cat {
+  animation-name: blind-cat-hop;
+}
+.cord-blind-up:is(.cord-pose-sit, .cord-pose-sleep, .cord-pose-chinup) .cord-blind-cat {
+  animation-name: blind-cat-hop-up;
+}
+@keyframes blind-cat-hop {
+  0%,
+  55% {
+    transform: translateY(-16px);
+  }
+  68% {
+    transform: translateY(3px) scaleY(0.85);
+  }
+  80% {
+    transform: translateY(-6px);
+  }
+  92%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes blind-cat-hop-up {
+  0%,
+  28% {
+    transform: none;
+  }
+  36% {
+    transform: translateY(4px) scaleY(0.88);
+  }
+  46% {
+    transform: translateY(-9px);
+  }
+  56%,
+  100% {
+    transform: none;
+  }
+}
+/* the balancing cat wobbles the whole way */
+.cord-pose-balance.cord-blind-down .cord-blind-cat,
+.cord-pose-balance.cord-blind-up .cord-blind-cat {
+  animation: blind-cat-wobble 0.7s ease-in-out infinite;
+}
+@keyframes blind-cat-wobble {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-11deg);
+  }
+  75% {
+    transform: rotate(10deg);
+  }
+}
+/* arriving: the blind is shut; the slats tilt open to peek at the new page, then it rolls up */
+.cord-blind-shut {
   transform: none;
 }
-.cord-wipe-left.cord-wipe-off {
-  transform: translateX(102%);
+.cord-blind-up {
+  animation:
+    blind-open 1.2s ease-out forwards,
+    blind-roll 1.2s forwards;
 }
-.cord-wipe-right.cord-wipe-off {
-  transform: translateX(-102%);
+.cord-blind-up .cord-blind-cat {
+  animation: blind-cat-ride 1.2s forwards;
+}
+@keyframes blind-open {
+  0% {
+    --gap: 0px;
+  }
+  30%,
+  100% {
+    --gap: 24px;
+  }
+}
+@keyframes blind-roll {
+  0%,
+  32% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.3, 1);
+  }
+  100% {
+    transform: var(--hide);
+  }
+}
+/* pulled up, it swings back and forth as it rides away */
+@keyframes blind-cat-ride {
+  0%,
+  28% {
+    transform: rotate(-2deg);
+  }
+  40% {
+    transform: rotate(-14deg) scaleY(1.05);
+  }
+  55% {
+    transform: rotate(10deg);
+  }
+  70% {
+    transform: rotate(-7deg);
+  }
+  85%,
+  100% {
+    transform: rotate(4deg);
+  }
 }
 html.cord-in::after {
   content: '';
