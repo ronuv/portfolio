@@ -8,9 +8,9 @@
       name="description"
       content="Portfolio of Ronuv, a game and web developer based in Amsterdam: skills, projects, current focus and contact."
     />
-    <meta name="theme-color" content="#f5efe3" />
+    <meta name="theme-color" content="#f6efe2" />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="friendly.css" />
@@ -20,13 +20,13 @@
       data-href="index.html"
       data-side="right"
       data-color="#2c5a35"
+      data-color-day="#6fae72"
       data-label="Switch to the playful version of this portfolio"
       data-tip="Pull me"
       data-look="tag"
     ></script>
   </head>
   <body>
-    <a class="skip" href="#menu">Skip to the menu</a>
     <svg class="sprites" aria-hidden="true" focusable="false">
       <symbol id="pxcat-body" viewBox="0 0 20 22">
         <path
@@ -52,283 +52,358 @@
         />
       </symbol>
     </svg>
-
-    <div class="app">
-      <header class="intro">
-        <p class="kicker">Developer · Amsterdam</p>
-        <h1>Ronuv</h1>
-        <p class="lead">
-          I build games and web applications, with a focus on front end development and AI
-          integration.
-        </p>
-        <div class="actions">
-          <a class="btn btn-main" href="#contact">Get in touch</a>
-          <a class="btn btn-icon" href="https://github.com/ronuv" target="_blank" rel="noopener">
-            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-              <path
-                fill="currentColor"
-                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
-              />
-            </svg>
-            GitHub<span class="sr"> (opens in a new tab)</span>
-          </a>
+    <main class="deck" id="main" tabindex="-1">
+      <section class="slide s-intro" id="intro" aria-label="Introduction">
+        <span class="bignum" aria-hidden="true">00</span>
+        <div class="inner">
+          <p class="kicker">Developer · Amsterdam</p>
+          <h1>Ronuv</h1>
+          <p class="lead">
+            I build games and web applications, with a focus on front end development and AI
+            integration.
+          </p>
+          <div class="actions">
+            <a class="btn btn-main" href="#work">Start the tour →</a>
+            <a class="btn btn-gh" href="https://github.com/ronuv" target="_blank" rel="noopener"
+              ><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <path
+                  fill="currentColor"
+                  d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
+                />
+              </svg>
+              GitHub<span class="sr"> (opens in a new tab)</span></a
+            >
+          </div>
+          <p class="foot">
+            Prefer something more playful? <a href="index.html">Visit the playful version</a>.
+          </p>
         </div>
-        <p class="foot">
-          Prefer something more playful? Pull the cord on the right, or
-          <a href="index.html">visit the playful version</a>.
-        </p>
-      </header>
-
-      <div class="board" id="board">
-        <svg class="shelf" viewBox="0 0 32 6" aria-hidden="true" focusable="false">
-          <path fill="#d9a066" d="M0 0h32v1h-32z" />
-          <path
-            fill="#b8763f"
-            d="M0 1h32v1h-32zM0 2h1v1h-1zM2 2h10v1h-10zM13 2h14v1h-14zM28 2h4v1h-4z"
-          />
-          <path fill="#9a5f2f" d="M1 2h1v1h-1zM12 2h1v1h-1zM27 2h1v1h-1z" />
-          <path
-            fill="#5b3a1f"
-            d="M0 3h32v1h-32zM4 4h4v1h-4zM24 4h4v1h-4zM4 5h2v1h-2zM26 5h2v1h-2z"
-          />
-        </svg>
-        <svg class="pxcat" viewBox="0 0 20 22" aria-hidden="true" focusable="false">
-          <use href="#pxcat-body" />
-          <g class="tail-a">
-            <path
-              fill="#2b1d14"
-              d="M17 15h2v1h-2zM17 16h1v1h-1zM19 16h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM17 18h1v1h-1zM19 18h1v1h-1z"
-            />
-            <path fill="#8f6b4b" d="M18 16h1v1h-1zM18 18h1v1h-1z" />
-            <path fill="#5b3f2b" d="M18 17h1v1h-1z" />
-          </g>
-          <g class="tail-b">
-            <path
-              fill="#2b1d14"
-              d="M18 14h2v1h-2zM17 15h1v1h-1zM19 15h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM17 18h1v1h-1zM19 18h1v1h-1z"
-            />
-            <path fill="#8f6b4b" d="M18 15h1v1h-1zM18 17h1v1h-1z" />
-            <path fill="#5b3f2b" d="M18 16h1v1h-1zM18 18h1v1h-1z" />
-          </g>
-        </svg>
-        <nav class="tiles" id="menu" aria-label="Portfolio sections" tabindex="-1">
-          <ul>
-            <li class="t-work">
-              <a href="#work">
-                <span class="num">01</span>
-                <span class="ttl">Selected work</span>
-                <span class="tease">A roguelike in development, built in Godot 4.</span>
-                <span class="go" aria-hidden="true">→</span>
-              </a>
-            </li>
-            <li class="t-profile">
-              <a href="#profile">
-                <span class="num">02</span>
-                <span class="ttl">Profile</span>
-                <span class="tease">Background and this year's goals.</span>
-                <span class="go" aria-hidden="true">→</span>
-              </a>
-            </li>
-            <li class="t-toolkit">
-              <a href="#toolkit">
-                <span class="num">03</span>
-                <span class="ttl">Toolkit</span>
-                <span class="tease">Languages, frameworks and engines.</span>
-                <span class="go" aria-hidden="true">→</span>
-              </a>
-            </li>
-            <li class="t-contact">
-              <a href="#contact">
-                <span class="num">04</span>
-                <span class="ttl">Contact</span>
-                <span class="tease">Questions, opportunities or feedback.</span>
-                <span class="go" aria-hidden="true">→</span>
-              </a>
-            </li>
-          </ul>
-        </nav>
-        <div class="pbar">
-          <nav class="ptabs" aria-label="Sections">
-            <a href="#work"><span aria-hidden="true">01</span> Work</a>
-            <a href="#profile"><span aria-hidden="true">02</span> Profile</a>
-            <a href="#toolkit"><span aria-hidden="true">03</span> Toolkit</a>
-            <a href="#contact"><span aria-hidden="true">04</span> Contact</a>
-          </nav>
-          <a class="pclose" href="#menu" aria-label="Close and go back to the menu"
-            ><span aria-hidden="true">×</span></a
-          >
-        </div>
-        <main class="panels" id="main">
-          <section class="panel s-work" id="work" aria-labelledby="h-work">
-            <h2 id="h-work">Selected work</h2>
-            <article class="case">
-              <div class="case-head">
-                <h3>The Tower of Babel</h3>
-                <p class="tag">In development</p>
+      </section>
+      <section class="slide s-work" id="work" aria-label="Selected work">
+        <span class="bignum" aria-hidden="true">01</span>
+        <div class="inner">
+          <h2>Selected work</h2>
+          <article class="case">
+            <div class="case-head">
+              <h3>The Tower of Babel</h3>
+              <p class="tag">In development</p>
+            </div>
+            <dl class="meta">
+              <div>
+                <dt>Type</dt>
+                <dd>Horde shooter, roguelike</dd>
               </div>
-              <dl class="case-meta">
+              <div>
+                <dt>Engine</dt>
+                <dd>Godot 4, GDScript</dd>
+              </div>
+              <div>
+                <dt>Inspiration</dt>
+                <dd>The Binding of Isaac</dd>
+              </div>
+            </dl>
+            <p>
+              My main personal project: a fast-paced roguelike in which the player survives waves of
+              enemies. I am developing it on my own, from the first prototype towards a complete
+              game.
+            </p>
+          </article>
+          <div class="actions">
+            <a class="btn btn-main" href="#profile">Next: Profile →</a>
+            <a
+              class="btn"
+              href="https://github.com/ronuv/the-tower-of-babel"
+              target="_blank"
+              rel="noopener"
+              >View the repository<span class="sr"> (opens in a new tab)</span></a
+            >
+          </div>
+          <p class="note">
+            Further projects will be added as they are completed. My
+            <a href="https://github.com/ronuv" target="_blank" rel="noopener"
+              >GitHub profile<span class="sr"> (opens in a new tab)</span></a
+            >
+            shows ongoing work.
+          </p>
+        </div>
+      </section>
+      <section class="slide s-profile" id="profile" aria-label="Profile">
+        <span class="bignum" aria-hidden="true">02</span>
+        <div class="inner">
+          <h2>Profile</h2>
+          <div class="two">
+            <div>
+              <p class="bio">
+                Developer based in Amsterdam, born in 2006, with eight years of hands-on experience
+                making things. I combine game development with web front end work, and I am
+                increasingly interested in how AI can be integrated into software. Colleagues and
+                classmates know me as a clear communicator.
+              </p>
+              <dl class="kv">
                 <div>
-                  <dt>Type</dt>
-                  <dd>Horde shooter, roguelike</dd>
+                  <dt>Based in</dt>
+                  <dd>Amsterdam, NL</dd>
                 </div>
                 <div>
-                  <dt>Engine</dt>
-                  <dd>Godot 4, GDScript</dd>
+                  <dt>Experience</dt>
+                  <dd>Studies, an internship and personal projects</dd>
                 </div>
                 <div>
-                  <dt>Inspiration</dt>
-                  <dd>The Binding of Isaac</dd>
+                  <dt>Teamwork</dt>
+                  <dd>School projects in teams of five and six</dd>
                 </div>
               </dl>
-              <p>
-                My main personal project: a fast-paced roguelike in which the player survives waves
-                of enemies. I am developing it on my own, from the first prototype towards a
-                complete game.
-              </p>
-              <a
-                class="btn"
-                href="https://github.com/ronuv/the-tower-of-babel"
-                target="_blank"
-                rel="noopener"
-                >View the repository<span class="sr"> (opens in a new tab)</span></a
-              >
-            </article>
-            <p class="note">
-              Further projects will be added as they are completed. My
-              <a href="https://github.com/ronuv" target="_blank" rel="noopener"
-                >GitHub profile<span class="sr"> (opens in a new tab)</span></a
-              >
-              shows ongoing work.
-            </p>
-          </section>
-
-          <section class="panel s-profile" id="profile" aria-labelledby="h-profile">
-            <h2 id="h-profile">Profile</h2>
-            <div class="profile">
-              <div>
-                <p class="bio">
-                  Developer based in Amsterdam, born in 2006, with eight years of hands-on
-                  experience making things. I combine game development with web front end work, and
-                  I am increasingly interested in how AI can be integrated into software. Colleagues
-                  and classmates know me as a clear communicator.
-                </p>
-                <dl class="kv">
-                  <div>
-                    <dt>Based in</dt>
-                    <dd>Amsterdam, NL</dd>
-                  </div>
-                  <div>
-                    <dt>Experience</dt>
-                    <dd>Studies, an internship and personal projects</dd>
-                  </div>
-                  <div>
-                    <dt>Teamwork</dt>
-                    <dd>School projects in teams of five and six</dd>
-                  </div>
-                </dl>
-              </div>
-              <div class="goals">
-                <h3>Goals for this year</h3>
-                <ul>
-                  <li>Bring The Tower of Babel from prototype to a playable game</li>
-                  <li>Build a steady reading habit</li>
-                  <li>Explore the practical potential of AI</li>
-                </ul>
-              </div>
             </div>
-          </section>
-
-          <section class="panel s-toolkit" id="toolkit" aria-labelledby="h-toolkit">
-            <h2 id="h-toolkit">Toolkit</h2>
-            <table class="tk">
-              <caption class="sr">
-                Technologies by area
-              </caption>
-              <tbody>
-                <tr>
-                  <th scope="row">Languages</th>
-                  <td>JavaScript, TypeScript, Java, PHP, C#, GDScript, HTML, CSS</td>
-                </tr>
-                <tr>
-                  <th scope="row">Frameworks</th>
-                  <td>React, Vue.js</td>
-                </tr>
-                <tr>
-                  <th scope="row">Game engines</th>
-                  <td>Godot 4, Unity 6</td>
-                </tr>
-                <tr>
-                  <th scope="row">Tools</th>
-                  <td>Docker, npm, WebXR</td>
-                </tr>
-                <tr>
-                  <th scope="row">Focus</th>
-                  <td>Game development, web front end, AI integration</td>
-                </tr>
-              </tbody>
-            </table>
-          </section>
-
-          <section class="panel s-contact" id="contact" aria-labelledby="h-contact">
-            <h2 id="h-contact">Contact</h2>
-            <p class="sec-lead">
-              For questions, opportunities or feedback, leave a message below. It reaches me
-              directly.
-            </p>
-            <form class="form" id="form" novalidate>
-              <fieldset class="topics">
-                <legend>Subject</legend>
-                <label
-                  ><input type="radio" name="kind" value="hi" checked /><span>General</span></label
+            <div class="goals">
+              <h3>Goals for this year</h3>
+              <ul>
+                <li>Bring The Tower of Babel from prototype to a playable game</li>
+                <li>Build a steady reading habit</li>
+                <li>Explore the practical potential of AI</li>
+              </ul>
+            </div>
+          </div>
+          <div class="actions">
+            <a class="btn btn-main" href="#toolkit">Next: Toolkit →</a>
+          </div>
+        </div>
+      </section>
+      <section class="slide s-toolkit" id="toolkit" aria-label="Toolkit">
+        <span class="bignum" aria-hidden="true">03</span>
+        <div class="inner">
+          <h2>Toolkit</h2>
+          <dl class="tk">
+            <div>
+              <dt>Languages</dt>
+              <dd>
+                <a
+                  href="https://en.wikipedia.org/wiki/JavaScript"
+                  target="_blank"
+                  rel="noopener"
+                  title="Read about JavaScript on Wikipedia"
+                  >JavaScript<span class="sr"> (Wikipedia, opens in a new tab)</span></a
+                ><a
+                  href="https://en.wikipedia.org/wiki/TypeScript"
+                  target="_blank"
+                  rel="noopener"
+                  title="Read about TypeScript on Wikipedia"
+                  >TypeScript<span class="sr"> (Wikipedia, opens in a new tab)</span></a
+                ><a
+                  href="https://en.wikipedia.org/wiki/Java_(programming_language)"
+                  target="_blank"
+                  rel="noopener"
+                  title="Read about Java on Wikipedia"
+                  >Java<span class="sr"> (Wikipedia, opens in a new tab)</span></a
+                ><a
+                  href="https://en.wikipedia.org/wiki/PHP"
+                  target="_blank"
+                  rel="noopener"
+                  title="Read about PHP on Wikipedia"
+                  >PHP<span class="sr"> (Wikipedia, opens in a new tab)</span></a
+                ><a
+                  href="https://en.wikipedia.org/wiki/C_Sharp_(programming_language)"
+                  target="_blank"
+                  rel="noopener"
+                  title="Read about C# on Wikipedia"
+                  >C#<span class="sr"> (Wikipedia, opens in a new tab)</span></a
+                ><a
+                  href="https://en.wikipedia.org/wiki/Godot_(game_engine)#GDScript"
+                  target="_blank"
+                  rel="noopener"
+                  title="Read about GDScript on Wikipedia"
+                  >GDScript<span class="sr"> (Wikipedia, opens in a new tab)</span></a
+                ><a
+                  href="https://en.wikipedia.org/wiki/HTML"
+                  target="_blank"
+                  rel="noopener"
+                  title="Read about HTML on Wikipedia"
+                  >HTML<span class="sr"> (Wikipedia, opens in a new tab)</span></a
+                ><a
+                  href="https://en.wikipedia.org/wiki/CSS"
+                  target="_blank"
+                  rel="noopener"
+                  title="Read about CSS on Wikipedia"
+                  >CSS<span class="sr"> (Wikipedia, opens in a new tab)</span></a
                 >
-                <label
-                  ><input type="radio" name="kind" value="work" /><span>Collaboration</span></label
+              </dd>
+            </div>
+            <div>
+              <dt>Frameworks</dt>
+              <dd>
+                <a
+                  href="https://en.wikipedia.org/wiki/React_(software)"
+                  target="_blank"
+                  rel="noopener"
+                  title="Read about React on Wikipedia"
+                  >React<span class="sr"> (Wikipedia, opens in a new tab)</span></a
+                ><a
+                  href="https://en.wikipedia.org/wiki/Vue.js"
+                  target="_blank"
+                  rel="noopener"
+                  title="Read about Vue.js on Wikipedia"
+                  >Vue.js<span class="sr"> (Wikipedia, opens in a new tab)</span></a
                 >
-                <label><input type="radio" name="kind" value="game" /><span>The game</span></label>
-                <label><input type="radio" name="kind" value="else" /><span>Other</span></label>
-              </fieldset>
-              <div class="row">
-                <label class="field">
-                  <span>Name <em>(optional)</em></span>
-                  <input name="cname" maxlength="40" autocomplete="name" />
-                </label>
-                <label class="field">
-                  <span>Reply address <em>(optional)</em></span>
-                  <input
-                    name="creply"
-                    maxlength="80"
-                    autocomplete="email"
-                    placeholder="Email or other contact"
-                  />
-                </label>
-              </div>
+              </dd>
+            </div>
+            <div>
+              <dt>Game engines</dt>
+              <dd>
+                <a
+                  href="https://en.wikipedia.org/wiki/Godot_(game_engine)"
+                  target="_blank"
+                  rel="noopener"
+                  title="Read about Godot 4 on Wikipedia"
+                  >Godot 4<span class="sr"> (Wikipedia, opens in a new tab)</span></a
+                ><a
+                  href="https://en.wikipedia.org/wiki/Unity_(game_engine)"
+                  target="_blank"
+                  rel="noopener"
+                  title="Read about Unity 6 on Wikipedia"
+                  >Unity 6<span class="sr"> (Wikipedia, opens in a new tab)</span></a
+                >
+              </dd>
+            </div>
+            <div>
+              <dt>Tools</dt>
+              <dd>
+                <a
+                  href="https://en.wikipedia.org/wiki/Docker_(software)"
+                  target="_blank"
+                  rel="noopener"
+                  title="Read about Docker on Wikipedia"
+                  >Docker<span class="sr"> (Wikipedia, opens in a new tab)</span></a
+                ><a
+                  href="https://en.wikipedia.org/wiki/Npm"
+                  target="_blank"
+                  rel="noopener"
+                  title="Read about npm on Wikipedia"
+                  >npm<span class="sr"> (Wikipedia, opens in a new tab)</span></a
+                ><a
+                  href="https://en.wikipedia.org/wiki/WebXR"
+                  target="_blank"
+                  rel="noopener"
+                  title="Read about WebXR on Wikipedia"
+                  >WebXR<span class="sr"> (Wikipedia, opens in a new tab)</span></a
+                >
+              </dd>
+            </div>
+            <div>
+              <dt>Focus</dt>
+              <dd>
+                <a
+                  href="https://en.wikipedia.org/wiki/Video_game_development"
+                  target="_blank"
+                  rel="noopener"
+                  title="Read about Game development on Wikipedia"
+                  >Game development<span class="sr"> (Wikipedia, opens in a new tab)</span></a
+                ><a
+                  href="https://en.wikipedia.org/wiki/Front-end_web_development"
+                  target="_blank"
+                  rel="noopener"
+                  title="Read about web front end on Wikipedia"
+                  >web front end<span class="sr"> (Wikipedia, opens in a new tab)</span></a
+                ><a
+                  href="https://en.wikipedia.org/wiki/Applications_of_artificial_intelligence"
+                  target="_blank"
+                  rel="noopener"
+                  title="Read about AI integration on Wikipedia"
+                  >AI integration<span class="sr"> (Wikipedia, opens in a new tab)</span></a
+                >
+              </dd>
+            </div>
+          </dl>
+          <p class="tk-note">Click any of them to read more about it on Wikipedia.</p>
+          <div class="actions">
+            <a class="btn btn-main" href="#contact">Next: Contact →</a>
+          </div>
+        </div>
+      </section>
+      <section class="slide s-contact" id="contact" aria-label="Contact">
+        <span class="bignum" aria-hidden="true">04</span>
+        <div class="inner">
+          <h2>Contact</h2>
+          <p class="sec-lead">
+            For questions, opportunities or feedback, leave a message below. It reaches me directly.
+          </p>
+          <form class="form" id="form" novalidate>
+            <fieldset class="topics">
+              <legend>Subject</legend>
+              <label
+                ><input type="radio" name="kind" value="hi" checked /><span>General</span></label
+              >
+              <label
+                ><input type="radio" name="kind" value="work" /><span>Collaboration</span></label
+              >
+              <label><input type="radio" name="kind" value="game" /><span>The game</span></label>
+              <label><input type="radio" name="kind" value="else" /><span>Other</span></label>
+            </fieldset>
+            <div class="row">
               <label class="field">
-                <span>Message</span>
-                <textarea
-                  name="cbody"
-                  rows="3"
-                  maxlength="1000"
-                  required
-                  aria-describedby="fstat"
-                ></textarea>
+                <span>Name <em>(optional)</em></span>
+                <input name="cname" maxlength="40" autocomplete="name" />
               </label>
-              <input
-                class="hp"
-                name="website"
-                tabindex="-1"
-                autocomplete="off"
-                aria-hidden="true"
+              <label class="field">
+                <span>Reply address <em>(optional)</em></span>
+                <input
+                  name="creply"
+                  maxlength="80"
+                  autocomplete="email"
+                  placeholder="Email or other contact"
+                />
+              </label>
+            </div>
+            <label class="field">
+              <span>Message</span>
+              <textarea
+                name="cbody"
+                rows="3"
+                maxlength="1000"
+                required
+                aria-describedby="fstat"
+              ></textarea>
+            </label>
+            <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <div class="send">
+              <button class="btn btn-main" type="submit">Send message</button>
+              <a class="btn" href="#intro">← Back to the start</a>
+              <p class="fstat" id="fstat" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+    <nav class="dock" aria-label="Slides">
+      <button class="arrow prev" type="button" aria-label="Previous slide">←</button>
+      <div class="track">
+        <div class="walker" aria-hidden="true">
+          <svg class="pxcat" viewBox="0 0 20 22" aria-hidden="true" focusable="false">
+            <use href="#pxcat-body" />
+            <g class="tail-a">
+              <path
+                fill="#2b1d14"
+                d="M17 15h2v1h-2zM17 16h1v1h-1zM19 16h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM17 18h1v1h-1zM19 18h1v1h-1z"
               />
-              <div class="send">
-                <button class="btn btn-main" type="submit">Send message</button>
-                <p class="fstat" id="fstat" role="status" aria-live="polite"></p>
-              </div>
-            </form>
-          </section>
-        </main>
+              <path fill="#8f6b4b" d="M18 16h1v1h-1zM18 18h1v1h-1z" />
+              <path fill="#5b3f2b" d="M18 17h1v1h-1z" />
+            </g>
+            <g class="tail-b">
+              <path
+                fill="#2b1d14"
+                d="M18 14h2v1h-2zM17 15h1v1h-1zM19 15h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM17 18h1v1h-1zM19 18h1v1h-1z"
+              />
+              <path fill="#8f6b4b" d="M18 15h1v1h-1zM18 17h1v1h-1z" />
+              <path fill="#5b3f2b" d="M18 16h1v1h-1zM18 18h1v1h-1z" />
+            </g>
+          </svg>
+        </div>
+        <a href="#intro"><span>Hello</span></a>
+        <a href="#work"><span>Work</span></a>
+        <a href="#profile"><span>Profile</span></a>
+        <a href="#toolkit"><span>Toolkit</span></a>
+        <a href="#contact"><span>Contact</span></a>
       </div>
-    </div>
-
+      <button class="arrow next" type="button" aria-label="Next slide">→</button>
+    </nav>
     <script src="config.js"></script>
     <script src="friendly.js"></script>
   </body>

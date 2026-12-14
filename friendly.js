@@ -1,62 +1,111 @@
-// The friendly version of the portfolio: sections that open in place, and the contact form.
+// The friendly version of the portfolio ("Slides" layout). Keeps the dock, the address and the walking cat in step with the
+// slide on screen, and lets the arrow keys, the mouse wheel and the dock move between slides.
 (() => {
-  const $ = (s) => document.querySelector(s);
+  const deck = document.querySelector('.deck'),
+    slides = [...document.querySelectorAll('.slide')],
+    dots = [...document.querySelectorAll('.track a')],
+    track = document.querySelector('.track'),
+    prev = document.querySelector('.prev'),
+    next = document.querySelector('.next');
+  const FLY = 3; // a trip of this many slides or more and the cat flies instead of hopping
+  let cur = -1,
+    target = -1, // the slide we are scrolling to, so the cat goes there in one go
+    walkTimer = 0,
+    targetTimer = 0;
 
-  // sections open in place of the tiles, so the whole portfolio stays on one screen
-  const app = $('.app'),
-    board = $('#board'),
-    menu = $('#menu'),
-    panels = [...document.querySelectorAll('.panel')],
-    tabs = [...document.querySelectorAll('.ptabs a')];
-  let opener = null; // the link that opened the section, to return focus to on close
-  board.classList.add('js');
-
-  function show(id, how, focus = true) {
-    const p = panels.find((x) => x.id === id) || null;
-    panels.forEach((x) => x.classList.toggle('on', x === p));
-    board.classList.toggle('open', !!p);
-    app.classList.toggle('open', !!p);
-    tabs.forEach((a) =>
-      p && a.hash === '#' + p.id
-        ? a.setAttribute('aria-current', 'page')
-        : a.removeAttribute('aria-current'),
+  const go = (i) => {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    if (i === cur) return;
+    target = i;
+    clearTimeout(targetTimer);
+    targetTimer = setTimeout(() => (target = -1), 1500); // in case the scroll gets interrupted
+    mark(i);
+    deck.scrollTo({ left: i * deck.clientWidth });
+  };
+  function mark(i) {
+    if (i === cur) return;
+    const fly = cur >= 0 && Math.abs(i - cur) >= FLY;
+    cur = i;
+    track.style.setProperty('--i', i);
+    track.classList.remove('walking', 'flying');
+    void track.offsetWidth; // restart the animation
+    track.classList.add(fly ? 'flying' : 'walking');
+    clearTimeout(walkTimer);
+    walkTimer = setTimeout(() => track.classList.remove('walking', 'flying'), fly ? 1200 : 700);
+    dots.forEach((d, j) =>
+      j === i ? d.setAttribute('aria-current', 'step') : d.removeAttribute('aria-current'),
     );
-    const url = p ? '#' + p.id : location.pathname + location.search;
-    if (how === 'push') history.pushState(null, '', url);
-    else if (how === 'replace') history.replaceState(null, '', url);
-    if (!focus) return;
-    if (p) {
-      p.scrollTop = 0;
-      const h = p.querySelector('h2');
-      h.setAttribute('tabindex', '-1');
-      h.focus({ preventScroll: true });
-    } else (opener && opener.isConnected ? opener : menu).focus({ preventScroll: true });
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+    history.replaceState(null, '', '#' + slides[i].id);
   }
+  // swiping moves the cat slide by slide; a jump (buttons, dock, keys) is ignored until it lands
+  deck.addEventListener(
+    'scroll',
+    () => {
+      const i = Math.round(deck.scrollLeft / deck.clientWidth);
+      if (target >= 0) {
+        if (i === target) target = -1;
+        return;
+      }
+      mark(i);
+    },
+    { passive: true },
+  );
+  deck.addEventListener('scrollend', () => (target = -1));
 
+  prev.addEventListener('click', () => go(cur - 1));
+  next.addEventListener('click', () => go(cur + 1));
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href^="#"]');
-    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    const id = a.hash.slice(1);
-    if (id === 'menu') {
-      e.preventDefault();
-      if (a.classList.contains('skip')) opener = null;
-      show(null, 'replace');
-    } else if (panels.some((x) => x.id === id)) {
-      e.preventDefault();
-      const wasOpen = board.classList.contains('open');
-      if (!a.closest('.ptabs')) opener = a;
-      show(id, wasOpen ? 'replace' : 'push');
-    }
+    const i = a ? slides.findIndex((s) => '#' + s.id === a.hash) : -1;
+    if (i < 0) return;
+    e.preventDefault();
+    go(i);
   });
-  addEventListener('popstate', () => show(location.hash.slice(1), null));
   addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && board.classList.contains('open')) show(null, 'replace');
+    if (e.target.closest('input, textarea, select')) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') go(cur + 1);
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(cur - 1);
+    else return;
+    e.preventDefault();
   });
-  show(location.hash.slice(1), null, false);
+  // a vertical mouse wheel turns the page, unless the slide itself can still scroll
+  let wheelLock = 0;
+  deck.addEventListener(
+    'wheel',
+    (e) => {
+      if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      const inner = e.target.closest('.inner');
+      if (inner && inner.scrollHeight > inner.clientHeight + 2) {
+        const atTop = inner.scrollTop <= 0,
+          atEnd = inner.scrollTop + inner.clientHeight >= inner.scrollHeight - 2;
+        if ((e.deltaY < 0 && !atTop) || (e.deltaY > 0 && !atEnd)) return;
+      }
+      e.preventDefault();
+      if (Date.now() < wheelLock || Math.abs(e.deltaY) < 8) return;
+      wheelLock = Date.now() + 700;
+      go(cur + (e.deltaY > 0 ? 1 : -1));
+    },
+    { passive: false },
+  );
+  addEventListener('resize', () =>
+    deck.scrollTo({ left: cur * deck.clientWidth, behavior: 'instant' }),
+  );
 
-  // contact form: sends to the same inbox as the playful version (see config.js)
-  const form = $('#form'),
-    st = $('#fstat'),
+  const start = Math.max(
+    0,
+    slides.findIndex((s) => '#' + s.id === location.hash),
+  );
+  deck.scrollTo({ left: start * deck.clientWidth, behavior: 'instant' });
+  mark(start);
+})();
+
+// Contact form: sends to the same inbox as the playful version (see config.js).
+(() => {
+  const form = document.getElementById('form');
+  if (!form) return;
+  const st = document.getElementById('fstat'),
     btn = form.querySelector('button[type=submit]'),
     KEY = 'friendlyLastMsg';
   const say = (t, cls) => {
