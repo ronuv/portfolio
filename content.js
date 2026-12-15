@@ -11,7 +11,7 @@ const PAGES = {
     '#0FA3A3',
     'now',
     'Right now',
-    'What I’m focused on this year.',
+    'What I’m focused on in 2027.',
     [
       'Developing the game The Tower of Babel',
       'Learning to love reading',
