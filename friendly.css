@@ -724,6 +724,13 @@ h1 {
   --tag-rope: #161412;
   --tag-hole: #f6efe2;
 }
+/* on the dark contact slide the dark string would vanish, so it turns cream there */
+body.on-dark .cord {
+  --tag-rope: var(--cream);
+}
+.cord-look-tag .cord-line {
+  transition: background-color 0.3s;
+}
 
 @media (max-width: 760px) {
   :root {

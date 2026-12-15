@@ -27,6 +27,7 @@
     const fly = cur >= 0 && Math.abs(i - cur) >= FLY;
     cur = i;
     track.style.setProperty('--i', i);
+    document.body.classList.toggle('on-dark', slides[i].classList.contains('s-contact'));
     track.classList.remove('walking', 'flying');
     void track.offsetWidth; // restart the animation
     track.classList.add(fly ? 'flying' : 'walking');
