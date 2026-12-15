@@ -39,6 +39,8 @@ Load it in `<head>` without `defer`, so the arrival transition covers the page b
 - `index.html`, `style.css`, `script.js`: the playful version (scenes, interactions, smoke,
   weather, sound, games, settings)
 - `content.js`: the text of every page in the playful version (edit this to change what pages say)
+- `contact-text.js`: the contact box text in the playful version (topic buttons, placeholder
+  ideas and error messages)
 - `friendly.html`, `friendly.css`, `friendly.js`: the friendly version
 - `cord.js`, `cord.css`: the pull cord that switches between the two
 - `config.js`: backend settings (Supabase URL and key), shared by both versions

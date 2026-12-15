@@ -21,7 +21,7 @@ html = re.sub(
 )
 
 # Inline the scripts.
-for f in ("config.js", "content.js", "script.js"):
+for f in ("config.js", "content.js", "contact-text.js", "script.js"):
     html = html.replace('<script src="%s"></script>' % f, "<script>\n" + rd(f) + "</script>")
 
 # Inline the images as data URLs.
