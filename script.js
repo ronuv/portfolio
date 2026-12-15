@@ -235,6 +235,7 @@ function markCur(id) {
   if (id)
     document.querySelectorAll('[data-page="' + id + '"]').forEach((x) => x.classList.add('cur'));
 }
+let playNext = null; // a game to start as soon as the games page opens
 function openPage(id, btn) {
   const p = PAGES[id];
   if (!p) return;
@@ -254,8 +255,11 @@ function openPage(id, btn) {
     ul.className = id === 'settings' || id === 'scores' ? 'two' : '';
     pg.classList.toggle('wide', id === 'settings' || id === 'scores');
     if (id === 'settings') buildSettings(ul);
-    else if (id === 'secret') buildMenu(ul);
-    else if (id === 'scores') buildScores(ul);
+    else if (id === 'secret') {
+      buildMenu(ul);
+      if (playNext) startGame(playNext);
+      playNext = null;
+    } else if (id === 'scores') buildScores(ul);
     else if (id === 'contact') buildContact(ul);
     else
       ul.innerHTML = p[4]
@@ -406,7 +410,7 @@ ulEl.addEventListener('input', (e) => {
 });
 ulEl.addEventListener('click', (e) => {
   const b = e.target.closest(
-    '[data-k],[data-w],[data-g],[data-go],[data-sub],[data-menu],[data-hint],[data-kind],#csend',
+    '[data-k],[data-w],[data-g],[data-go],[data-play],[data-sub],[data-menu],[data-hint],[data-kind],#csend',
   );
   if (!b) return;
   e.stopPropagation();
@@ -435,7 +439,11 @@ ulEl.addEventListener('click', (e) => {
     buildMenu(pg.querySelector('ul'));
   } else if (b.dataset.g) startGame(b.dataset.g);
   else if (b.dataset.go) openPage(b.dataset.go, null);
-  else if (b.dataset.sub) submitScore(b.dataset.sub);
+  else if (b.dataset.play) {
+    // straight from the leaderboard into that game, on the games page
+    playNext = b.dataset.play;
+    openPage('secret', null);
+  } else if (b.dataset.sub) submitScore(b.dataset.sub);
 });
 const lbOn = () => !!(LB.url && LB.key),
   esc = (t) =>
@@ -489,9 +497,11 @@ function buildScores(ul) {
         (g, i) =>
           '<li style="--i:' +
           i +
-          '"><div class="board"><h3>' +
+          '"><div class="board"><div class="bh"><h3>' +
           GAMES[g] +
-          '</h3><ol id="lb-' +
+          '</h3><button class="pl" data-play="' +
+          g +
+          '">Play</button></div><ol id="lb-' +
           g +
           '"><li>loading…</li></ol></div></li>',
       )
@@ -500,8 +510,7 @@ function buildScores(ul) {
     (lbOn()
       ? 'Scores are shared with everyone.'
       : 'Showing scores from this device only. Connect a free database to share the leaderboard.') +
-    '</span></li>' +
-    '<li class="full" style="--i:3"><div class="row"><span>Play a game</span><button class="pl" data-go="secret">Games</button></div></li>';
+    '</span></li>';
   Object.keys(GAMES).forEach((g) =>
     lbGet(g).then((r) => {
       const o = $('lb-' + g);
@@ -626,7 +635,7 @@ async function sendMsg() {
 function stopGame() {
   if (G) {
     clearInterval(G.iv);
-    clearInterval(G.sp);
+    clearTimeout(G.sp);
     (G.to || []).forEach(clearTimeout);
     G = null;
   }
@@ -643,7 +652,7 @@ function buildMenu(ul) {
     g +
     '">Play</button></div></li>';
   ul.innerHTML =
-    r(0, 'fly', 'Firefly catch', 'Tap the fireflies for 25 seconds') +
+    r(0, 'fly', 'Firefly catch', 'Tap fast: quick catches and streaks score more') +
     r(1, 'memory', 'Whisker memory', 'Repeat the glowing pattern') +
     '<li style="--i:2"><div class="row"><span>Leaderboard<small>Top scores for each game</small></span><button class="pl" data-go="scores">View</button></div></li>';
 }
@@ -659,32 +668,77 @@ function startGame(g) {
   const area = $('game'),
     best = ST.bests[g] || 0;
   if (g === 'fly') {
+    // speed scoring: a firefly is worth up to 10 points if caught the moment it appears, down to 1 just before it fades.
+    // every 5 catches in a row raise the multiplier (up to x5); a firefly that gets away or a tap on empty sky resets it.
+    // fireflies come faster and fade sooner as the clock runs down, so there is no ceiling for quick hands.
+    const LEN = 25;
     let sc = 0,
-      t = 25;
-    const h = () => hud('Score ' + sc + '   ·   Time ' + t + '   ·   Best ' + best);
+      t = LEN,
+      streak = 0;
+    const mult = () => Math.min(5, 1 + Math.floor(streak / 5)),
+      h = () =>
+        hud('Score ' + sc + '   ·   Combo x' + mult() + '   ·   Time ' + t + '   ·   Best ' + best),
+      pop = (x, y, txt, miss) => {
+        const s = document.createElement('i');
+        s.className = 'fpop' + (miss ? ' miss' : '');
+        s.textContent = txt;
+        s.style.left = x;
+        s.style.top = y;
+        area.appendChild(s);
+        setTimeout(() => s.remove(), 700);
+      },
+      spawn = () => {
+        if (!G) return;
+        const k = 1 - t / LEN, // 0 at the start, 1 at the end
+          life = 2600 - 1100 * k,
+          born = performance.now(),
+          f = document.createElement('button');
+        f.className = 'fly';
+        f.setAttribute('aria-label', 'firefly');
+        f.style.left = 8 + Math.random() * 84 + '%';
+        f.style.top = 14 + Math.random() * 72 + '%';
+        f.style.animationDuration = life + 'ms';
+        f.onclick = (ev) => {
+          ev.stopPropagation();
+          if (f.dataset.done) return;
+          f.dataset.done = 1;
+          const speed = 1 - Math.min(1, (performance.now() - born) / life),
+            pts = (1 + Math.round(9 * speed)) * mult();
+          streak++;
+          sc += pts;
+          pop(f.style.left, f.style.top, '+' + pts);
+          h();
+          f.remove();
+        };
+        area.appendChild(f);
+        G.to.push(
+          setTimeout(() => {
+            if (!f.isConnected) return;
+            f.remove();
+            if (streak) {
+              streak = 0;
+              h();
+            }
+          }, life),
+        );
+        G.sp = setTimeout(spawn, 700 - 380 * k);
+      };
+    area.onclick = (ev) => {
+      if (!G || ev.target !== area) return;
+      if (streak) pop(ev.offsetX + 'px', ev.offsetY + 'px', 'miss', true);
+      streak = 0;
+      h();
+    };
     h();
     G = {
+      to: [],
       iv: setInterval(() => {
         t--;
         h();
         if (t <= 0) endGame('fly', sc);
       }, 1000),
-      sp: setInterval(() => {
-        const f = document.createElement('button');
-        f.className = 'fly';
-        f.setAttribute('aria-label', 'firefly');
-        f.style.left = 8 + Math.random() * 84 + '%';
-        f.style.top = 14 + Math.random() * 72 + '%';
-        f.onclick = (ev) => {
-          ev.stopPropagation();
-          sc++;
-          h();
-          f.remove();
-        };
-        area.appendChild(f);
-        setTimeout(() => f.remove(), 2600);
-      }, 700),
     };
+    spawn();
   } else memGame(area, best);
 }
 function memGame(area, best) {
