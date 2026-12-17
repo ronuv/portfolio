@@ -6,11 +6,11 @@ My developer portfolio, in two versions you can switch between with a pull cord.
 
 ## The two versions
 
-- **Playful** (`index.html`): a one-page interactive scene with a smoking cat on a grassy hill.
+- **Playful** (`playful.html`): a one-page interactive scene with a smoking cat on a grassy hill.
   Pages for about, now, skills, side projects and contact, plus day and night, weather, fireflies,
   ambient sound, two mini games with a shared leaderboard, and a settings page (press `S`) for
   sound, animations, smoke, wind and rain or snow.
-- **Friendly** (`friendly.html`): a calm, formal one-pager for recruiters. A tile menu (selected
+- **Friendly** (`index.html`, the page you land on): a calm, formal one-pager for recruiters. A tile menu (selected
   work, profile, toolkit, contact) where each section opens in place, with a contact form that
   sends to the same inbox as the playful version.
 
@@ -24,7 +24,7 @@ sweep transition. It is a drop-in script, configured with `data-` attributes:
 <link rel="stylesheet" href="cord.css" />
 <script
   src="cord.js"
-  data-href="friendly.html"
+  data-href="index.html"
   data-side="left"
   data-color="#f5efe3"
   data-label="Switch to the friendly version of this portfolio"
@@ -36,12 +36,13 @@ Load it in `<head>` without `defer`, so the arrival transition covers the page b
 
 ## Files
 
-- `index.html`, `style.css`, `script.js`: the playful version (scenes, interactions, smoke,
+- `playful.html`, `style.css`, `script.js`: the playful version (scenes, interactions, smoke,
   weather, sound, games, settings)
 - `content.js`: the text of every page in the playful version (edit this to change what pages say)
 - `contact-text.js`: the contact box text in the playful version (topic buttons, placeholder
   ideas and error messages)
-- `friendly.html`, `friendly.css`, `friendly.js`: the friendly version
+- `index.html`, `friendly.css`, `friendly.js`: the friendly version (the landing page)
+- `friendly.html`: redirects to `index.html`, so old links still work
 - `cord.js`, `cord.css`: the pull cord that switches between the two
 - `config.js`: backend settings (Supabase URL and key), shared by both versions
 - `assets/`: images

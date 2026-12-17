@@ -1,6 +1,6 @@
 // Pull cord: a cord hanging from the top edge of the page that switches to the other version
 // of the portfolio. Load it in <head> (no defer) so the arrival cover shows before first paint:
-// <script src="cord.js" data-href="friendly.html" data-side="left" data-color="#f5efe3"
+// <script src="cord.js" data-href="index.html" data-side="left" data-color="#f5efe3"
 //   data-label="Switch to the friendly version" data-tip="Pull me" data-look="nature"></script>
 // data-look: "nature" (rope, wooden toggle and a chalky arrow) or "tag" (a bold hanging label).
 // data-color-day (optional): the colour to use instead of data-color when the cat page will open

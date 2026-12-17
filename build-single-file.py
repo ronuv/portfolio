@@ -11,7 +11,7 @@ def rd(p):
     return open(p, encoding="utf-8").read()
 
 
-html = rd("index.html")
+html = rd("playful.html")
 
 # Inline the stylesheet. Matches both <link ... href="style.css"> and <link ... href="style.css" />.
 html = re.sub(
